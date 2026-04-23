@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Earn | CashPlug Pro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body class="bg-gray-100 text-gray-900 font-sans">
+
+  <div class="w-full max-w-sm mx-auto h-screen bg-gray-50 flex flex-col relative overflow-hidden">
+
+    <header class="pt-6 pb-3 px-5 bg-white/80 backdrop-blur-md z-10 sticky top-0 border-b border-gray-100 flex justify-between items-center">
+      <div>
+        <p class="text-xs text-gray-500">Refer & Earn</p>
+        <h1 class="text-xl font-bold tracking-tight text-gray-900">CashPlug Pro</h1>
+      </div>
+      <button onclick="goToPage('profile.html')" class="w-9 h-9 rounded-full bg-gray-50 flex items-center justify-center text-gray-600 hover:bg-gray-100 transition">
+        <i data-lucide="user" class="w-4 h-4"></i>
+      </button>
+    </header>
+
+    <main class="flex-1 overflow-y-auto pb-20 hide-scrollbar p-5">
+
+      <!-- User Info Card -->
+      <div class="bg-gradient-to-br from-blue-600 to-indigo-700 rounded-2xl p-4 text-white mb-4">
+        <p class="text-xs text-blue-100">Welcome back,</p>
+        <h2 id="userName" class="text-lg font-bold">Loading...</h2>
+        <p class="text-xs text-blue-200 mt-1">ID: <span id="userId">---</span></p>
+        <p class="text-xs text-blue-200">Referred by: <span id="refBy">none</span></p>
+      </div>
+
+      <!-- Stats Cards -->
+      <div class="grid grid-cols-2 gap-3 mb-4">
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
+          <div class="text-gray-500 text-xs mb-1">Total Referrals</div>
+          <div id="totalReferrals" class="text-2xl font-bold text-gray-900">0</div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
+          <div class="text-gray-500 text-xs mb-1">Total Earned</div>
+          <div id="totalEarned" class="text-2xl font-bold text-green-600">₦0</div>
+        </div>
+      </div>
+
+      <!-- Referral Link Card -->
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 mb-4">
+        <h2 class="text-base font-bold mb-3">Your Referral Link</h2>
+        <div class="flex gap-2">
+          <input id="refLink" type="text" value="Loading..." readonly class="flex-1 bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-gray-600 text-xs outline-none">
+          <button id="copyBtn" class="bg-blue-600 text-white px-4 py-2.5 rounded-xl font-semibold text-sm hover:bg-blue-700 transition shrink-0">
+            Copy
+          </button>
+        </div>
+        <div class="bg-blue-50 border-blue-100 rounded-lg p-3 mt-3">
+          <p class="text-xs text-blue-800">
+            <i data-lucide="info" class="w-3 h-3 inline mr-1"></i>
+            You earn <span id="earnAmount" class="font-bold">₦200</span> when your referral completes 2 purchases
+          </p>
+        </div>
+      </div>
+
+      <!-- WATCH ADS SECTION -->
+      <div class="mb-4">
+        <div class="flex justify-between items-center mb-3">
+          <h3 class="font-bold text-gray-900 text-base">Watch Ads & Earn</h3>
+          <span id="adsCount" class="text-xs bg-blue-100 text-blue-600 px-2 py-1 rounded-full font-semibold">0 Available</span>
+        </div>
+        <div id="adsList" class="space-y-2">
+          <div class="bg-white rounded-xl p-4 border-gray-100 text-center text-gray-400 text-sm">
+            <i data-lucide="tv" class="w-8 h-8 mx-auto mb-2 opacity-50"></i>
+            Loading ads...
+          </div>
+        </div>
+      </div>
+
+      <!-- TASK SECTION -->
+      <div class="mb-4">
+        <div class="flex justify-between items-center mb-3">
+          <h3 class="font-bold text-gray-900 text-base">Available Tasks</h3>
+          <button onclick="openPostTask()" class="text-xs bg-green-600 text-white px-3 py-1.5 rounded-lg font-semibold hover:bg-green-700 transition">
+            + Post Task
+          </button>
+        </div>
+        <div id="tasksList" class="space-y-2">
+          <div class="bg-white rounded-xl p-4 border border-gray-100 text-center text-gray-400 text-sm">
+            <i data-lucide="list-todo" class="w-8 h-8 mx-auto mb-2 opacity-50"></i>
+            Loading tasks...
+          </div>
+        </div>
+      </div>
+
+      <!-- How it works -->
+      <div class="bg-gradient-to-br from-blue-600 to-indigo-700 rounded-2xl p-5 text-white">
+        <h3 class="text-base font-bold mb-3">Ways to Earn</h3>
+        <ul class="space-y-3">
+          <li class="flex gap-2.5">
+            <div class="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center shrink-0 text-xs font-bold">1</div>
+            <p class="text-blue-100 text-sm">Complete tasks - earn per task</p>
+          </li>
+          <li class="flex gap-2.5">
+            <div class="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center shrink-0 text-xs font-bold">2</div>
+            <p class="text-blue-100 text-sm">Share link - earn ₦200 after 2 purchases</p>
+          </li>
+          <li class="flex gap-2.5">
+            <div class="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center shrink-0 text-xs font-bold">3</div>
+            <p class="text-blue-100 text-sm">Watch ads - earn instantly per view</p>
+          </li>
+          <li class="flex gap-2.5">
+            <div class="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center shrink-0 text-xs font-bold">4</div>
+            <p class="text-blue-100 text-sm">Post tasks - fees set by admin</p>
+          </li>
+        </ul>
+      </div>
+
+    </main>
+
+    <!-- POST TASK MODAL - DYNAMIC FEES FROM ADMIN -->
+    <div id="postTaskModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50">
+      <div id="postTaskSheet" class="absolute bottom-0 w-full bg-white rounded-t-3xl p-5 pb-8 transform translate-y-full transition-transform duration-300 max-h- overflow-y-auto">
+        <div class="w-12 h-1 bg-gray-300 rounded-full mx-auto mb-4"></div>
+        <h2 class="text-lg font-bold text-gray-900 mb-4">Post New Task</h2>
+
+        <div class="space-y-3">
+          <div>
+            <label class="text-xs font-semibold text-gray-600 mb-1.5 block">Task Title</label>
+            <input id="taskTitle" type="text" placeholder="e.g. Follow Instagram Page" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-blue-500">
+          </div>
+
+          <div>
+            <label class="text-xs font-semibold text-gray-600 mb-1.5 block">Task URL (Link to Perform)</label>
+            <input id="taskUrl" type="url" placeholder="https://instagram.com/username" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-blue-500">
+            <p class="text-xs text-gray-400 mt-1">Users will click this link to complete the task</p>
+          </div>
+
+          <div>
+            <label class="text-xs font-semibold text-gray-600 mb-1.5 block">Description / Instructions</label>
+            <textarea id="taskDesc" rows="3" placeholder="e.g. Follow the page, like 3 posts, comment 'done'" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-blue-500"></textarea>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs font-semibold text-gray-600 mb-1.5 block">Reward Per User (₦)</label>
+              <input id="taskReward" type="number" placeholder="50" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-blue-500">
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-gray-600 mb-1.5 block">Max Users</label>
+              <input id="taskSlots" type="number" placeholder="100" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-blue-500">
+            </div>
+          </div>
+
+          <div>
+            <label class="text-xs font-semibold text-gray-600 mb-1.5 block">Duration</label>
+            <select id="taskDuration" onchange="updateTaskFee()" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-blue-500">
+              <option value="">Loading fees...</option>
+            </select>
+          </div>
+
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3">
+            <p class="text-xs text-amber-700">
+              <i data-lucide="alert-circle" class="w-3 h-3 inline mr-1"></i>
+              Posting fee: <span class="font-bold" id="taskFeeDisplay">₦0</span>. Admin can update fees anytime. Users must complete task via the URL to earn.
+            </p>
+          </div>
+        </div>
+
+        <div class="flex gap-2 mt-4">
+          <button onclick="closePostTask()" class="flex-1 py-3 bg-gray-100 text-gray-600 font-bold rounded-xl hover:bg-gray-200 transition text-sm">
+            Cancel
+          </button>
+          <button onclick="submitTask()" class="flex-1 py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition text-sm">
+            Pay & Submit
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM NAVIGATION - EXACT SAME AS HOME.HTML -->
+    <nav class="absolute bottom-0 w-full bg-white border-t border-gray-100 px-4 py-2.5 pb-5">
+      <div class="flex justify-between items-center">
+        <button onclick="goToPage('home.html')" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-gray-900 transition-colors">
+          <i data-lucide="home" class="w-5 h-5"></i>
+          <span class="text-[9px] font-medium">Home</span>
+        </button>
+        <button onclick="goToPage('marketplace.html')" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-gray-900 transition-colors">
+          <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+          <span class="text-[9px] font-medium">Market</span>
+        </button>
+        <button onclick="goToPage('earn.html')" class="flex flex-col items-center gap-0.5 text-blue-600">
+          <i data-lucide="trending-up" class="w-5 h-5"></i>
+          <span class="text-[9px] font-bold">Earn</span>
+        </button>
+        <button onclick="goToPage('wallet.html')" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-gray-900 transition-colors">
+          <i data-lucide="wallet" class="w-5 h-5"></i>
+          <span class="text-[9px] font-medium">Wallet</span>
+        </button>
+        <button onclick="goToPage('profile.html')" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-gray-900 transition-colors">
+          <i data-lucide="user" class="w-5 h-5"></i>
+          <span class="text-[9px] font-medium">Profile</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
+    tg.BackButton.show();
+    tg.BackButton.onClick(() => window.location.href = 'home.html');
+    lucide.createIcons();
+
+    // === CASHPLOUG PRO: Load user data ===
+    const API_BASE = "https://YOUR-RAILWAY-URL.up.railway.app"; // CHANGE THIS
+    const params = new URLSearchParams(window.location.search);
+    const userData = tg.initDataUnsafe?.user || {};
+
+    const userId = params.get('id') || userData.id || 'guest';
+    const userName = params.get('name') || userData.first_name || 'Guest';
+    const refBy = params.get('ref') || 'none';
+
+    const BOT_USERNAME = 'cashplugpro_bot';
+
+    let TASK_FEES = {}; // Loaded from admin
+
+    // Display user info
+    document.getElementById('userName').innerText = userName;
+    document.getElementById('userId').innerText = userId;
+    document.getElementById('refBy').innerText = refBy === 'none'? 'Direct' : refBy;
+
+    // Generate referral link
+    const refLink = `https://t.me/${BOT_USERNAME}?start=${userId}`;
+    document.getElementById('refLink').value = refLink;
+
+    localStorage.setItem('cashplug_user', JSON.stringify({id: userId, name: userName, ref: refBy}));
+
+    // Load initial data
+    loadEarnData();
+
+    async function loadEarnData() {
+        try {
+            const res = await fetch(`${API_BASE}/api/get_earn_data?user_id=${userId}`);
+            const data = await res.json();
+
+            if(data.success) {
+                document.getElementById('totalReferrals').innerText = data.total_referrals || 0;
+                document.getElementById('totalEarned').innerText = '₦' + (data.total_earned || 0);
+                document.getElementById('earnAmount').innerText = '₦' + (data.referral_earn_amount || 200);
+
+                // Load task fees from admin
+                if(data.task_fees) {
+                  TASK_FEES = data.task_fees;
+                  populateTaskDurations();
+                }
+
+                // Load ads
+                loadAds(data.ads || []);
+                // Load tasks
+                loadTasks(data.tasks || []);
+            }
+        } catch(e) {
+            console.log('Load error:', e);
+        }
+    }
+
+    function populateTaskDurations() {
+        const select = document.getElementById('taskDuration');
+        select.innerHTML = '';
+        Object.keys(TASK_FEES).sort((a,b) => a-b).forEach(days => {
+            const fee = TASK_FEES[days];
+            const option = document.createElement('option');
+            option.value = days;
+            option.text = `${days} Day${days > 1? 's' : ''} - ₦${fee.toLocaleString()}`;
+            select.appendChild(option);
+        });
+        updateTaskFee();
+    }
+
+    function loadAds(ads) {
+        const adsEl = document.getElementById('adsList');
+        const countEl = document.getElementById('adsCount');
+
+        if(ads.length > 0) {
+            countEl.innerText = ads.length + ' Available';
+            adsEl.innerHTML = ads.map(ad => `
+                <div class="bg-white rounded-xl p-4 border border-gray-100">
+                  <div class="flex items-start justify-between mb-2">
+                    <div class="flex-1">
+                      <p class="font-semibold text-gray-900 text-sm">${ad.title}</p>
+                      <p class="text-xs text-gray-500 mt-0.5">${ad.description || 'Click to earn'}</p>
+                    </div>
+                    <span class="text-green-600 font-bold text-sm">+₦${ad.earn_amount}</span>
+                  </div>
+                  <button onclick="watchAd('${ad.id}', '${ad.link_url}')" class="w-full bg-blue-600 text-white py-2 rounded-lg font-semibold text-sm hover:bg-blue-700 transition active:scale-95">
+                    Watch & Earn ₦${ad.earn_amount}
+                  </button>
+                </div>
+            `).join('');
+        } else {
+            countEl.innerText = '0 Available';
+            adsEl.innerHTML = `
+                <div class="bg-white rounded-xl p-4 border border-gray-100 text-center text-gray-400 text-sm">
+                  <i data-lucide="tv" class="w-8 h-8 mx-auto mb-2 opacity-50"></i>
+                  No ads available right now. Check back later!
+                </div>
+            `;
+        }
+        lucide.createIcons();
+    }
+
+    function loadTasks(tasks) {
+        const tasksEl = document.getElementById('tasksList');
+        if(tasks.length > 0) {
+            tasksEl.innerHTML = tasks.map(task => `
+                <div class="bg-white rounded-xl p-4 border border-gray-100">
+                  <div class="flex items-start justify-between mb-2">
+                    <div class="flex-1">
+                      <p class="font-semibold text-gray-900 text-sm">${task.title}</p>
+                      <p class="text-xs text-gray-500 mt-0.5">${task.description}</p>
+                      <div class="flex gap-3 mt-2">
+                        <span class="text-xs text-blue-600 font-semibold">${task.slots_left}/${task.max_users} slots</span>
+                        <span class="text-xs text-gray-400">${task.days_left}d left</span>
+                      </div>
+                    </div>
+                    <span class="text-green-600 font-bold text-sm">+₦${task.reward}</span>
+                  </div>
+                  <button onclick="doTask('${task.id}', '${task.url}')" class="w-full bg-green-600 text-white py-2 rounded-lg font-semibold text-sm hover:bg-green-700 transition">
+                    Do Task
+                  </button>
+                </div>
+            `).join('');
+        } else {
+            tasksEl.innerHTML = `
+                <div class="bg-white rounded-xl p-4 border border-gray-100 text-center text-gray-400 text-sm">
+                  <i data-lucide="list-todo" class="w-8 h-8 mx-auto mb-2 opacity-50"></i>
+                  No tasks available. Post one to get started!
+                </div>
+            `;
+        }
+        lucide.createIcons();
+    }
+
+    async function watchAd(adId, linkUrl) {
+        tg.HapticFeedback.impactOccurred('light');
+
+        try {
+            const res = await fetch(`${API_BASE}/api/click_ad`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    user_id: userId,
+                    ad_id: adId,
+                    name: userName
+                })
+            });
+            const data = await res.json();
+
+            if(data.success){
+                tg.showPopup({
+                    title: 'CashPlug Pro',
+                    message: `✅ ${data.message}`,
+                    buttons: [{type: 'ok'}]
+                });
+                loadEarnData(); // Refresh balance
+            } else if(data.message) {
+                tg.showPopup({
+                    title: 'CashPlug Pro',
+                    message: data.message,
+                    buttons: [{type: 'ok'}]
+                });
+            }
+        } catch(e) {
+            console.log('Ad error:', e);
+        }
+
+        tg.openLink(linkUrl);
+    }
+
+    function goToPage(page) {
+      window.location.href = page + `?id=${userId}&name=${userName}`;
+    }
+
+    document.getElementById('copyBtn').addEventListener('click', function() {
+      const refInput = document.getElementById('refLink');
+      refInput.select();
+      navigator.clipboard.writeText(refInput.value);
+      tg.showAlert('Referral link copied!');
+    });
+
+    // TASK FEE CALCULATOR - LOADS FROM ADMIN
+    function updateTaskFee() {
+      const days = document.getElementById('taskDuration').value;
+      const fee = TASK_FEES || 500;
+      document.getElementById('taskFeeDisplay').innerText = '₦' + fee.toLocaleString();
+    }
+
+    // TASK FUNCTIONS
+    function openPostTask() {
+      document.getElementById('postTaskModal').classList.remove('hidden');
+      updateTaskFee();
+      setTimeout(() => {
+        document.getElementById('postTaskSheet').classList.remove('translate-y-full');
+      }, 10);
+    }
+
+    function closePostTask() {
+      document.getElementById('postTaskSheet').classList.add('translate-y-full');
+      setTimeout(() => {
+        document.getElementById('postTaskModal').classList.add('hidden');
+      }, 300);
+    }
+
+    async function submitTask() {
+      const title = document.getElementById('taskTitle').value;
+      const url = document.getElementById('taskUrl').value;
+      const desc = document.getElementById('taskDesc').value;
+      const reward = document.getElementById('taskReward').value;
+      const slots = document.getElementById('taskSlots').value;
+      const duration = document.getElementById('taskDuration').value;
+      const fee = TASK_FEES[duration];
+
+      if(!title ||!url ||!desc ||!reward ||!slots) {
+        tg.showAlert('Fill all fields including Task URL boss');
+        return;
+      }
+
+
+      try {
+          const res = await fetch(`${API_BASE}/api/submit_task`, {
+              method: 'POST',
+              headers: {'Content-Type': 'application/json'},
+              body: JSON.stringify({
+                  user_id: userId,
+                  title: title,
+                  url: url,
+                  description: desc,
+                  reward_per_user: parseInt(reward),
+                  max_users: parseInt(slots),
+                  duration_days: parseInt(duration),
+                  posting_fee: fee
+              })
+          });
+          const data = await res.json();
+
+          if(data.success) {
+              closePostTask();
+              tg.showAlert(`Task submitted! ₦${fee.toLocaleString()} deducted. Awaiting admin approval.`);
+              loadEarnData();
+              // Clear form
+              document.getElementById('taskTitle').value = '';
+              document.getElementById('taskUrl').value = '';
+              document.getElementById('taskDesc').value = '';
+              document.getElementById('taskReward').value = '';
+              document.getElementById('taskSlots').value = '';
+          } else {
+              tg.showAlert(data.error || 'Failed to submit task');
+          }
+      } catch(e) {
+          tg.showAlert('Network error');
+      }
+    }
+
+    function doTask(taskId, taskUrl) {
+      tg.sendData(JSON.stringify({action: 'do_task', task_id: taskId, user_id: userId}));
+      tg.showAlert('Opening task link. Complete it to earn!');
+      tg.openLink(taskUrl);
+    }
+
+    document.getElementById('postTaskModal').addEventListener('click', (e) => {
+      if(e.target.id === 'postTaskModal') closePostTask();
+    });
+
+  </script>
+  <script src="script.js"></script>
+</body>
+</html>

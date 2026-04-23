@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Wallet | CashPlug Pro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body class="bg-gray-100 text-gray-900 font-sans">
+
+  <div class="w-full max-w-sm mx-auto h-screen bg-white flex flex-col relative shadow-2xl overflow-hidden">
+
+    <header class="pt-6 pb-3 px-5 bg-white/80 backdrop-blur-md z-10 sticky top-0 border-b border-gray-100 flex justify-between items-center">
+      <div class="flex items-center gap-3">
+        <button onclick="goToPage('home.html')" class="w-9 h-9 rounded-full bg-gray-50 flex items-center justify-center text-gray-600">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        </button>
+        <div>
+          <p class="text-xs text-gray-500">ID: <span id="userId">---</span></p>
+          <h1 class="text-xl font-bold tracking-tight text-gray-900">Wallet</h1>
+        </div>
+      </div>
+      <button onclick="goToPage('history.html')" class="w-9 h-9 rounded-full bg-blue-50 flex items-center justify-center text-blue-600">
+        <i data-lucide="history" class="w-4 h-4"></i>
+      </button>
+    </header>
+
+    <main class="flex-1 overflow-y-auto pb-20 hide-scrollbar p-5">
+
+      <!-- Balance Overview -->
+      <div class="bg-gray-900 rounded-2xl p-5 text-white shadow-xl mb-5 relative overflow-hidden">
+        <div class="absolute top-0 right-0 -mt-10 -mr-10 w-32 h-32 bg-white opacity-5 rounded-full blur-2xl"></div>
+        <p class="text-gray-400 text-xs font-medium mb-1">Available Balance</p>
+        <h2 class="text-3xl font-extrabold mb-2" id="userBalance">₦0.00</h2>
+        <p class="text-xs text-green-400 flex items-center gap-1"><i data-lucide="trending-up" class="w-3 h-3"></i> Updated just now</p>
+      </div>
+
+      <!-- Tab Switcher -->
+      <div class="flex gap-2 mb-5 bg-gray-100 p-1 rounded-xl">
+        <button onclick="switchTab('deposit')" id="tab-deposit" class="flex-1 bg-white text-gray-900 rounded-lg py-2.5 font-bold text-sm shadow-sm transition">Deposit</button>
+        <button onclick="switchTab('withdraw')" id="tab-withdraw" class="flex-1 text-gray-600 rounded-lg py-2.5 font-bold text-sm transition">Withdraw</button>
+      </div>
+
+      <!-- DEPOSIT TAB - MANUAL ONLY FOR NOW -->
+      <div id="depositTab" class="bg-white border border-gray-100 rounded-2xl p-5 shadow-sm">
+        <h3 class="text-lg font-bold text-gray-900 mb-2">Fund Your Wallet</h3>
+        <p class="text-sm text-gray-500 mb-4">Transfer to account below</p>
+
+        <!-- AUTOMATIC HOOK - HIDDEN TILL ADMIN ENABLES -->
+        <div id="autoDepositSection" class="mb-4 hidden">
+          <div class="bg-gradient-to-r from-green-600 to-emerald-600 rounded-xl p-4 text-white mb-3">
+            <div class="flex items-center gap-2 mb-2">
+              <i data-lucide="zap" class="w-5 h-5"></i>
+              <span class="font-bold text-sm">Instant Deposit - Automatic</span>
+            </div>
+            <input type="number" id="autoAmount" placeholder="Enter amount" class="w-full bg-white/20 backdrop-blur-md border border-white/30 rounded-lg px-3 py-2.5 text-white placeholder-white/60 outline-none text-sm mb-3">
+            <button onclick="initAutoDeposit()" class="w-full bg-white text-green-600 py-2.5 rounded-lg font-bold text-sm hover:bg-gray-50 transition">
+              Pay Instantly
+            </button>
+          </div>
+          <div class="text-center text-xs text-gray-400 mb-4">OR USE MANUAL</div>
+        </div>
+
+        <!-- MANUAL: BANK TRANSFER - ACTIVE NOW -->
+        <div id="manualSection">
+          <div class="flex items-center gap-2 mb-3">
+            <i data-lucide="building-2" class="w-4 h-4 text-gray-600"></i>
+            <span class="font-bold text-sm text-gray-900">Manual Bank Transfer</span>
+          </div>
+
+          <div id="accountLoading" class="bg-blue-50 rounded-xl p-4 mb-4 text-center">
+            <div class="animate-spin w-5 h-5 border-2 border-blue-600 border-t-transparent rounded-full mx-auto mb-2"></div>
+            <p class="text-xs text-blue-600 font-semibold">Loading account details...</p>
+          </div>
+
+          <div id="accountDetails" class="bg-blue-50 rounded-xl p-4 mb-4 hidden">
+            <div class="flex justify-between items-center mb-3">
+              <span class="text-xs text-blue-600 font-semibold">Bank Name</span>
+              <span class="text-sm font-bold text-gray-900" id="bankNameDisplay">---</span>
+            </div>
+            <div class="flex justify-between items-center mb-3">
+              <span class="text-xs text-blue-600 font-semibold">Account Number</span>
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-bold text-gray-900" id="accountNumber">---</span>
+                <button onclick="copyAccount()" class="w-6 h-6 rounded-lg bg-white flex items-center justify-center text-blue-600">
+                  <i data-lucide="copy" class="w-3 h-3"></i>
+                </button>
+              </div>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-xs text-blue-600 font-semibold">Account Name</span>
+              <span class="text-sm font-bold text-gray-900" id="accountNameDisplay">---</span>
+            </div>
+          </div>
+
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 flex gap-2 mb-4">
+            <i data-lucide="info" class="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5"></i>
+            <p class="text-xs text-amber-700">Min: ₦100. Use your Telegram ID <span id="userIdNarration" class="font-bold"></span> as narration. Takes 5-10 mins to verify.</p>
+          </div>
+
+          <button onclick="confirmDeposit()" class="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-xl py-3.5 font-bold text-sm transition shadow-lg shadow-blue-500/30">
+            I've Sent The Money
+          </button>
+        </div>
+      </div>
+
+      <!-- WITHDRAW TAB - MANUAL ONLY FOR NOW -->
+      <div id="withdrawTab" class="bg-white border border-gray-100 rounded-2xl p-5 shadow-sm hidden">
+        <h3 class="text-lg font-bold text-gray-900 mb-4">Withdraw Funds</h3>
+
+        <div class="mb-4">
+          <label class="block text-xs font-semibold text-gray-600 mb-1.5">Amount (NGN)</label>
+          <div class="relative">
+            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+              <span class="text-gray-500 font-bold">₦</span>
+            </div>
+            <input type="number" id="withdrawAmount" placeholder="1000" class="w-full pl-8 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-lg font-bold text-gray-900 outline-none focus:border-blue-500 focus:bg-white transition-all">
+          </div>
+          <p class="text-xs text-gray-500 mt-1">Min: ₦500 | Max: ₦500,000 | Manual processing</p>
+        </div>
+
+        <div class="mb-4">
+          <label class="block text-xs font-semibold text-gray-600 mb-1.5">Bank Name</label>
+          <select id="bankName" class="w-full py-3 px-4 bg-gray-50 border border-gray-200 rounded-xl font-semibold text-gray-900 outline-none focus:border-blue-500 focus:bg-white transition-all text-sm">
+            <option value="">Select Bank</option>
+            <option value="Access Bank">Access Bank</option>
+            <option value="GTBank">GTBank</option>
+            <option value="Zenith Bank">Zenith Bank</option>
+            <option value="UBA">UBA</option>
+            <option value="First Bank">First Bank</option>
+            <option value="Wema Bank">Wema Bank</option>
+            <option value="Kuda MFB">Kuda MFB</option>
+            <option value="Opay">Opay</option>
+            <option value="PalmPay">PalmPay</option>
+            <option value="Moniepoint">Moniepoint</option>
+          </select>
+        </div>
+
+        <div class="mb-4">
+          <label class="block text-xs font-semibold text-gray-600 mb-1.5">Account Number</label>
+          <input type="number" id="accountNum" placeholder="0123456789" maxlength="10" class="w-full py-3 px-4 bg-gray-50 border border-gray-200 rounded-xl font-bold text-gray-900 outline-none focus:border-blue-500 focus:bg-white transition-all">
+        </div>
+
+        <div class="mb-5">
+          <label class="block text-xs font-semibold text-gray-600 mb-1.5">Account Name</label>
+          <input type="text" id="accountName" placeholder="Enter account name" class="w-full py-3 px-4 bg-gray-50 border border-gray-200 rounded-xl font-semibold text-gray-900 outline-none focus:border-blue-500 focus:bg-white transition-all text-sm">
+          <p class="text-xs text-amber-600 mt-1">Ensure name matches account number to avoid delays</p>
+        </div>
+
+        <button onclick="requestWithdraw()" class="w-full bg-gray-900 hover:bg-black text-white rounded-xl py-3.5 font-bold text-sm transition shadow-lg shadow-gray-900/30">
+          Request Withdrawal
+        </button>
+      </div>
+
+    </main>
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav class="absolute bottom-0 w-full bg-white border-t border-gray-100 px-4 py-2.5 pb-5">
+      <div class="flex justify-between items-center">
+        <button onclick="goToPage('home.html')" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-gray-900 transition-colors">
+          <i data-lucide="home" class="w-5 h-5"></i>
+          <span class="text-[9px] font-medium">Home</span>
+        </button>
+        <button onclick="goToPage('marketplace.html')" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-gray-900 transition-colors">
+          <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+          <span class="text-[9px] font-medium">Market</span>
+        </button>
+        <button onclick="goToPage('earn.html')" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-gray-900 transition-colors">
+          <i data-lucide="trending-up" class="w-5 h-5"></i>
+          <span class="text-[9px] font-medium">Earn</span>
+        </button>
+        <button onclick="goToPage('wallet.html')" class="flex flex-col items-center gap-0.5 text-blue-600">
+          <i data-lucide="wallet" class="w-5 h-5"></i>
+          <span class="text-[9px] font-bold">Wallet</span>
+        </button>
+        <button onclick="goToPage('profile.html')" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-gray-900 transition-colors">
+          <i data-lucide="user" class="w-5 h-5"></i>
+          <span class="text-[9px] font-medium">Profile</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
+    tg.BackButton.show();
+    tg.BackButton.onClick(() => window.location.href = 'home.html');
+    lucide.createIcons();
+
+    // === USER DATA SYNC ===
+    const API_BASE = "https://YOUR-RAILWAY-URL.up.railway.app"; // CHANGE THIS
+    const params = new URLSearchParams(window.location.search);
+    const userData = tg.initDataUnsafe?.user || {};
+    const savedUser = JSON.parse(localStorage.getItem('cashplug_user') || '{}');
+    
+    const userId = params.get('id') || userData.id || savedUser.id || 'guest';
+    const userName = params.get('name') || userData.first_name || userData.username || savedUser.name || 'Guest';
+    
+    document.getElementById('userId').innerText = userId;
+    document.getElementById('userIdNarration').innerText = userId;
+    localStorage.setItem('cashplug_user', JSON.stringify({id: userId, name: userName}));
+
+    // Check if opened with action=history from profile
+    if(params.get('action') === 'history') {
+      tg.sendData(JSON.stringify({action: 'show_transaction_history', user_id: userId}));
+      tg.close();
+    }
+
+    // Ask bot for wallet data + deposit config
+    tg.sendData(JSON.stringify({action: 'get_wallet_data', user_id: userId}));
+
+    // Tab switcher
+    function switchTab(tab) {
+      if(tab === 'deposit') {
+        document.getElementById('depositTab').classList.remove('hidden');
+        document.getElementById('withdrawTab').classList.add('hidden');
+        document.getElementById('tab-deposit').classList.add('bg-white','text-gray-900','shadow-sm');
+        document.getElementById('tab-withdraw').classList.remove('bg-white','text-gray-900','shadow-sm');
+        document.getElementById('tab-withdraw').classList.add('text-gray-600');
+      } else {
+        document.getElementById('depositTab').classList.add('hidden');
+        document.getElementById('withdrawTab').classList.remove('hidden');
+        document.getElementById('tab-withdraw').classList.add('bg-white','text-gray-900','shadow-sm');
+        document.getElementById('tab-withdraw').classList.remove('text-gray-600');
+        document.getElementById('tab-deposit').classList.remove('bg-white','text-gray-900','shadow-sm');
+      }
+    }
+
+    // Copy account number
+    function copyAccount() {
+      const accNum = document.getElementById('accountNumber').innerText;
+      navigator.clipboard.writeText(accNum);
+      tg.showAlert('Account number copied!');
+    }
+
+    // Confirm manual deposit
+    function confirmDeposit() {
+      tg.sendData(JSON.stringify({action: 'confirm_deposit', user_id: userId}));
+      tg.close();
+    }
+
+    // Automatic deposit - HOOK READY FOR BOT
+    function initAutoDeposit() {
+      const amount = document.getElementById('autoAmount').value;
+      if(!amount || amount < 100) {
+        tg.showAlert('Minimum instant deposit is ₦100');
+        return;
+      }
+      tg.sendData(JSON.stringify({
+        action: 'init_auto_deposit',
+        user_id: userId,
+        amount: parseInt(amount)
+      }));
+      tg.close();
+    }
+
+    // Request withdrawal - MANUAL FOR NOW
+    function requestWithdraw() {
+      const amount = document.getElementById('withdrawAmount').value;
+      const bank = document.getElementById('bankName').value;
+      const accNum = document.getElementById('accountNum').value;
+      const accName = document.getElementById('accountName').value;
+
+      if(!amount ||!bank ||!accNum ||!accName) {
+        tg.showAlert('Fill all fields boss');
+        return;
+      }
+      if(parseInt(amount) < 500) {
+        tg.showAlert('Minimum withdrawal is ₦500');
+        return;
+      }
+
+      tg.sendData(JSON.stringify({
+        action: 'request_withdraw',
+        user_id: userId,
+        amount: parseInt(amount),
+        bank_name: bank,
+        account_number: accNum,
+        account_name: accName
+      }));
+      tg.close();
+    }
+
+    function goToPage(page) {
+      window.location.href = page + `?id=${userId}&name=${userName}`;
+    }
+
+    // Listen for data from bot - ADMIN CONTROLS EVERYTHING
+    window.addEventListener('message', (event) => {
+      if(event.data.balance!== undefined) {
+        document.getElementById('userBalance').innerText = '₦' + event.data.balance.toLocaleString();
+      }
+
+      // BOT SENDS DEPOSIT CONFIG - ADMIN CAN ENABLE AUTO LATER
+      if(event.data.deposit_config) {
+        // Show automatic if enabled by admin
+        if(event.data.deposit_config.auto_enabled) {
+          document.getElementById('autoDepositSection').classList.remove('hidden');
+        }
+        
+        // Show bank details
+        if(event.data.deposit_config.bank_name) {
+          document.getElementById('accountLoading').classList.add('hidden');
+          document.getElementById('accountDetails').classList.remove('hidden');
+          document.getElementById('bankNameDisplay').innerText = event.data.deposit_config.bank_name;
+          document.getElementById('accountNumber').innerText = event.data.deposit_config.account_number;
+          document.getElementById('accountNameDisplay').innerText = event.data.deposit_config.account_name;
+        }
+      }
+    });
+  </script>
+  <script src="script.js"></script>
+</body>
+</html>

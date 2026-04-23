@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Home | CashPlug Pro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body class="bg-gray-100 text-gray-900 font-sans">
+
+  <div class="w-full max-w-sm mx-auto h-screen bg-white flex flex-col relative shadow-2xl overflow-hidden">
+
+    <header class="pt-6 pb-3 px-5 bg-white/80 backdrop-blur-md z-10 sticky top-0 border-b border-gray-100 flex justify-between items-center">
+      <div>
+        <p class="text-xs text-gray-500">Welcome back to</p>
+        <h1 class="text-xl font-bold tracking-tight text-gray-900">CashPlug Pro</h1>
+        <p class="text-xs text-gray-400"><span id="userName">Loading...</span> • ID: <span id="userId">---</span></p>
+      </div>
+      <button onclick="goToPage('profile.html')" class="w-9 h-9 rounded-full bg-gray-50 flex items-center justify-center text-gray-600 hover:bg-gray-100 transition">
+        <i data-lucide="user" class="w-4 h-4"></i>
+      </button>
+    </header>
+
+    <main class="flex-1 overflow-y-auto pb-20 hide-scrollbar p-5">
+
+      <!-- BANNER ADS SECTION WITH EARNINGS -->
+      <div id="banner-area" class="mb-4 space-y-3"></div>
+
+      <!-- Balance Card - NAIRA -->
+      <div class="bg-gradient-to-br from-blue-600 to-indigo-700 rounded-2xl p-5 text-white shadow-lg mb-5">
+        <p class="text-blue-100 text-xs mb-1">Total Balance</p>
+        <h2 id="userBalance" class="text-3xl font-extrabold mb-3">₦0.00</h2>
+        <div class="flex gap-2">
+          <button onclick="goToPage('wallet.html?action=deposit')" class="flex-1 bg-white/20 backdrop-blur-md py-2.5 rounded-xl font-bold text-sm hover:bg-white/30 transition">
+            Deposit
+          </button>
+          <button onclick="goToPage('wallet.html?action=withdraw')" class="flex-1 bg-white text-blue-600 py-2.5 rounded-xl font-bold text-sm hover:bg-gray-50 transition">
+            Withdraw
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Actions - WITH POST PRODUCT -->
+      <div class="grid grid-cols-4 gap-3 mb-5">
+        <button onclick="goToPage('virtual-number.html')" class="flex flex-col items-center gap-1.5">
+          <div class="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600">
+            <i data-lucide="smartphone" class="w-5 h-5"></i>
+          </div>
+          <span class="text-xs font-medium text-gray-700">VNUM</span>
+        </button>
+        <button onclick="goToPage('marketplace.html')" class="flex flex-col items-center gap-1.5">
+          <div class="w-12 h-12 rounded-xl bg-purple-50 flex items-center justify-center text-purple-600">
+            <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+          </div>
+          <span class="text-xs font-medium text-gray-700">Market</span>
+        </button>
+        <button onclick="goToPage('marketplace.html?action=post')" class="flex flex-col items-center gap-1.5">
+          <div class="w-12 h-12 rounded-xl bg-pink-50 flex items-center justify-center text-pink-600">
+            <i data-lucide="plus-circle" class="w-5 h-5"></i>
+          </div>
+          <span class="text-xs font-medium text-gray-700">Post Item</span>
+        </button>
+        <button onclick="goToPage('earn.html')" class="flex flex-col items-center gap-1.5">
+          <div class="w-12 h-12 rounded-xl bg-orange-50 flex items-center justify-center text-orange-600">
+            <i data-lucide="trending-up" class="w-5 h-5"></i>
+          </div>
+          <span class="text-xs font-medium text-gray-700">Earn</span>
+        </button>
+      </div>
+
+      <!-- Recent Transactions -->
+      <div>
+        <div class="flex justify-between items-center mb-2">
+          <h3 class="font-bold text-gray-900 text-sm">Recent Activity</h3>
+          <button onclick="goToPage('wallet.html')" class="text-xs text-blue-600 font-semibold">See All</button>
+        </div>
+        <div id="recentList" class="space-y-2">
+          <div class="bg-gray-50 rounded-xl p-3 text-center text-gray-500 text-xs">
+            No recent transactions
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav class="absolute bottom-0 w-full bg-white border-t border-gray-100 px-4 py-2.5 pb-5">
+      <div class="flex justify-between items-center">
+        <button onclick="goToPage('home.html')" class="flex flex-col items-center gap-0.5 text-blue-600">
+          <i data-lucide="home" class="w-5 h-5"></i>
+          <span class="text-[9px] font-bold">Home</span>
+        </button>
+        <button onclick="goToPage('marketplace.html')" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-gray-900 transition-colors">
+          <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+          <span class="text-[9px] font-medium">Market</span>
+        </button>
+        <button onclick="goToPage('earn.html')" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-gray-900 transition-colors">
+          <i data-lucide="trending-up" class="w-5 h-5"></i>
+          <span class="text-[9px] font-medium">Earn</span>
+        </button>
+        <button onclick="goToPage('wallet.html')" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-gray-900 transition-colors">
+          <i data-lucide="wallet" class="w-5 h-5"></i>
+          <span class="text-[9px] font-medium">Wallet</span>
+        </button>
+        <button onclick="goToPage('profile.html')" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-gray-900 transition-colors">
+          <i data-lucide="user" class="w-5 h-5"></i>
+          <span class="text-[9px] font-medium">Profile</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
+    tg.BackButton.hide();
+    lucide.createIcons();
+
+    // === CASHPLOUG PRO: Load user data ===
+    const API_BASE = "https://YOUR-RAILWAY-URL.up.railway.app"; // CHANGE THIS
+    const params = new URLSearchParams(window.location.search);
+    const userData = tg.initDataUnsafe?.user || {};
+
+    const userId = params.get('id') || userData.id || 'guest';
+    const userName = params.get('name') || userData.first_name || userData.username || 'Guest';
+
+    document.getElementById('userName').innerText = userName;
+    document.getElementById('userId').innerText = userId;
+
+    localStorage.setItem('cashplug_user', JSON.stringify({id: userId, name: userName}));
+
+    // Load banner ads with earning + click tracking
+    fetch(`${API_BASE}/api/get_banner_ads`)
+    .then(res => res.json())
+    .then(data => {
+          if(data.success && data.ads.length > 0) {
+              const bannerArea = document.getElementById('banner-area');
+              bannerArea.innerHTML = '';
+              data.ads.forEach(ad => {
+                  bannerArea.innerHTML += `
+                    <div onclick="clickAd('${ad.id}', '${ad.link_url}')" class="block cursor-pointer relative active:scale-95 transition">
+                      <img src="${ad.image_url}" alt="${ad.title}" class="w-full rounded-xl shadow-md">
+                      <div class="absolute top-2 right-2 bg-green-500 text-white text-xs font-bold px-2 py-1 rounded-full shadow-lg">
+                        Earn ₦${ad.earn_amount}
+                      </div>
+                      <div class="absolute bottom-2 left-2 bg-black/60 text-white text-xs px-2 py-1 rounded-lg backdrop-blur-sm">
+                        ${ad.title}
+                      </div>
+                    </div>
+                  `;
+              });
+          }
+      });
+
+    async function clickAd(ad_id, link_url) {
+        tg.HapticFeedback.impactOccurred('light');
+
+        // Credit user first
+        try {
+            const res = await fetch(`${API_BASE}/api/click_ad`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    user_id: userId,
+                    ad_id: ad_id,
+                    name: userName
+                })
+            });
+            const data = await res.json();
+
+            if(data.success){
+                tg.showPopup({
+                    title: 'CashPlug Pro',
+                    message: `✅ ${data.message}`,
+                    buttons: [{type: 'ok'}]
+                });
+                document.getElementById('userBalance').innerText = '₦' + data.new_balance.toFixed(2);
+            } else if(data.message) {
+                tg.showPopup({
+                    title: 'CashPlug Pro',
+                    message: data.message,
+                    buttons: [{type: 'ok'}]
+                });
+            }
+        } catch(e) {
+            console.log('Click error:', e);
+        }
+
+        // Open link after crediting
+        tg.openLink(link_url);
+    }
+
+    tg.sendData(JSON.stringify({action: 'get_home_data', user_id: userId}));
+
+    function goToPage(page) {
+      window.location.href = page + `?id=${userId}&name=${userName}`;
+    }
+
+    window.addEventListener('message', (event) => {
+      if(event.data.name) {
+        document.getElementById('userName').innerText = event.data.name;
+      }
+      if(event.data.balance) {
+        document.getElementById('userBalance').innerText = '₦' + parseFloat(event.data.balance).toFixed(2);
+      }
+      if(event.data.recent_transactions) {
+        const listEl = document.getElementById('recentList');
+        if(event.data.recent_transactions.length > 0) {
+          listEl.innerHTML = event.data.recent_transactions.map(tx => `
+            <div class="bg-gray-50 rounded-xl p-3 flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-lg bg-white flex items-center justify-center text-gray-600 shadow-sm">
+                  <i data-lucide="${tx.icon || 'circle-dollar-sign'}" class="w-4 h-4"></i>
+                </div>
+                <div>
+                  <p class="font-semibold text-gray-800 text-xs">${tx.title}</p>
+                  <p class="text-xs text-gray-500">${tx.date}</p>
+                </div>
+              </div>
+              <p class="font-bold ${tx.amount.startsWith('+')? 'text-green-600' : 'text-gray-900'} text-xs">${tx.amount}</p>
+            </div>
+          `).join('');
+          lucide.createIcons();
+        }
+      }
+    });
+  </script>
+  <script src="script.js"></script>
+</body>
+</html>

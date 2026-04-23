@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Admin Panel | CashPlug Pro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body class="bg-gray-100 text-gray-900 font-sans">
+
+  <div class="w-full max-w-sm mx-auto h-screen bg-white flex flex-col relative shadow-2xl overflow-hidden">
+
+    <!-- LOCK SCREEN -->
+    <div id="lockScreen" class="absolute inset-0 bg-red-600 flex flex-col items-center justify-center z-50 p-8">
+      <div class="bg-white rounded-full w-20 h-20 flex items-center justify-center mb-6 shadow-lg">
+        <i data-lucide="shield-alert" class="w-10 h-10 text-red-600"></i>
+      </div>
+      <h1 class="text-2xl font-extrabold text-white mb-2">Admin Access</h1>
+      <p class="text-red-100 text-center mb-8 text-sm">Enter admin password to continue</p>
+      <div class="w-full max-w-xs space-y-4">
+        <input type="password" id="adminPassword" placeholder="Password" class="w-full bg-white/20 border border-white/30 text-white placeholder-red-200 rounded-xl px-4 py-3 text-center text-lg font-bold outline-none backdrop-blur-sm">
+        <button onclick="checkAdminPassword()" class="w-full bg-white text-red-600 rounded-xl py-3 font-bold text-sm shadow-lg active:scale-95 transition">Unlock Panel</button>
+        <p id="errorMsg" class="text-yellow-300 text-xs text-center h-4"></p>
+      </div>
+    </div>    <!-- HEADER -->
+    <header class="pt-6 pb-3 px-5 bg-red-600 text-white z-10 sticky top-0 flex justify-between items-center">
+      <div>
+        <h1 class="text-xl font-bold tracking-tight">Admin Panel</h1>
+        <p class="text-xs text-red-200">ID: <span id="adminId">Loading...</span></p>
+      </div>
+      <button onclick="logoutAdmin()" class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center active:scale-90 transition">
+        <i data-lucide="log-out" class="w-4 h-4"></i>
+      </button>
+    </header>
+
+    <!-- MAIN -->
+    <main class="flex-1 overflow-y-auto pb-20 hide-scrollbar p-5">
+
+      <!-- STATS -->
+      <div class="grid grid-cols-2 gap-3 mb-5">
+        <div class="bg-blue-50 rounded-xl p-3 border border-blue-100">
+          <p class="text-xs text-blue-600 font-semibold mb-1">Total Users</p>
+          <p class="text-2xl font-extrabold text-gray-900" id="totalUsers">0</p>
+        </div>
+        <div class="bg-green-50 rounded-xl p-3 border border-green-100">
+          <p class="text-xs text-green-600 font-semibold mb-1">Total Balance</p>
+          <p class="text-2xl font-extrabold text-gray-900" id="totalBalance">₦0</p>
+        </div>
+        <div class="bg-amber-50 rounded-xl p-3 border border-amber-100">
+          <p class="text-xs text-amber-600 font-semibold mb-1">Pending Deposits</p>
+          <p class="text-2xl font-extrabold text-gray-900" id="pendingDeposits">0</p>
+        </div>
+        <div class="bg-red-50 rounded-xl p-3 border border-red-100">
+          <p class="text-xs text-red-600 font-semibold mb-1">Pending Withdraws</p>
+          <p class="text-2xl font-extrabold text-gray-900" id="pendingWithdraws">0</p>
+        </div>
+      </div>
+
+      <!-- TABS -->
+      <div class="flex gap-2 mb-4 bg-gray-100 p-1 rounded-xl overflow-x-auto hide-scrollbar">
+        <button onclick="switchTab('deposit')" id="tab-deposit" class="flex-shrink-0 bg-white text-gray-900 rounded-lg px-3 py-2 font-bold text-xs shadow-sm transition">Deposit</button>
+        <button onclick="switchTab('withdraw')" id="tab-withdraw" class="flex-shrink-0 text-gray-600 rounded-lg px-3 py-2 font-bold text-xs transition">Withdraw</button>
+        <button onclick="switchTab('vnum')" id="tab-vnum" class="flex-shrink-0 text-gray-600 rounded-lg px-3 py-2 font-bold text-xs transition">VNum</button>
+        <button onclick="switchTab('users')" id="tab-users" class="flex-shrink-0 text-gray-600 rounded-lg px-3 py-2 font-bold text-xs transition">Users</button>
+        <button onclick="switchTab('admins')" id="tab-admins" class="flex-shrink-0 text-gray-600 rounded-lg px-3 py-2 font-bold text-xs transition">Admins</button>
+        <button onclick="switchTab('settings')" id="tab-settings" class="flex-shrink-0 text-gray-600 rounded-lg px-3 py-2 font-bold text-xs transition">Settings</button>
+      </div>      <!-- DEPOSIT TAB -->
+      <div id="depositTab" class="space-y-4">
+        <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+          <h3 class="text-sm font-bold text-gray-900 mb-3">Manual Deposit Account</h3>
+          <div class="space-y-3">
+            <div>
+              <label class="text-xs font-semibold text-gray-600 mb-1 block">Bank Name</label>
+              <input type="text" id="depositBankName" placeholder="GTBank" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2.5 text-sm outline-none">
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-gray-600 mb-1 block">Account Number</label>
+              <input type="text" id="depositAccountNum" placeholder="0123456789" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2.5 text-sm outline-none font-mono">
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-gray-600 mb-1 block">Account Name</label>
+              <input type="text" id="depositAccountName" placeholder="John Doe" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2.5 text-sm outline-none">
+            </div>
+            <button onclick="updateDepositAccount()" class="w-full bg-blue-600 text-white rounded-lg py-2.5 font-bold text-sm">Update Deposit Account</button>
+          </div>
+        </div>
+
+        <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+          <h3 class="text-sm font-bold text-gray-900 mb-3">Paystack Auto Deposit</h3>
+          <div class="space-y-3">
+            <div class="flex items-center justify-between bg-gray-50 rounded-lg p-3">
+              <div>
+                <p class="text-xs font-bold text-gray-900">Enable Auto Deposit</p>
+                <p class="text-xs text-gray-500">Users pay via Paystack</p>
+              </div>
+              <button onclick="togglePaystack()" id="paystackToggle" class="w-12 h-6 bg-gray-300 rounded-full relative transition">
+                <div class="w-5 h-5 bg-white rounded-full absolute top-0.5 left-0.5 transition-transform"></div>
+              </button>
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-gray-600 mb-1 block">Paystack Public Key</label>
+              <input type="text" id="paystackPublicKey" placeholder="pk_live_..." class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2.5 text-sm outline-none font-mono">
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-gray-600 mb-1 block">Paystack Secret Key</label>
+              <input type="password" id="paystackSecretKey" placeholder="sk_live_..." class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2.5 text-sm outline-none font-mono">
+            </div>
+            <button onclick="savePaystackConfig()" class="w-full bg-green-600 text-white rounded-lg py-2.5 font-bold text-sm">Save Paystack Config</button>
+          </div>
+        </div>
+
+        <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+          <h3 class="text-sm font-bold text-gray-900 mb-3">Pending Deposit Approvals</h3>
+          <div id="pendingDepositsList" class="space-y-2 max-h-64 overflow-y-auto">
+            <p class="text-xs text-gray-500 text-center py-4">No pending deposits</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- WITHDRAW TAB -->
+      <div id="withdrawTab" class="hidden space-y-4">
+        <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+          <h3 class="text-sm font-bold text-gray-900 mb-3">Auto Withdraw</h3>
+          <div class="flex items-center justify-between bg-gray-50 rounded-lg p-3 mb-3">
+            <div>
+              <p class="text-xs font-bold text-gray-900">Enable Auto Withdraw</p>
+              <p class="text-xs text-gray-500">Via Paystack Transfer</p>
+            </div>
+            <button onclick="toggleAutoWithdraw()" id="autoWithdrawToggle" class="w-12 h-6 bg-gray-300 rounded-full relative transition">
+              <div class="w-5 h-5 bg-white rounded-full absolute top-0.5 left-0.5 transition-transform"></div>
+            </button>
+          </div>
+          <div class="space-y-3">
+            <div>
+              <label class="text-xs font-semibold text-gray-600 mb-1 block">Min Withdrawal (₦)</label>
+              <input type="number" id="minWithdraw" placeholder="1000" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2.5 text-sm outline-none">
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-gray-600 mb-1 block">Max Withdrawal (₦)</label>
+              <input type="number" id="maxWithdraw" placeholder="100000" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2.5 text-sm outline-none">
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-gray-600 mb-1 block">Withdrawal Fee (%)</label>
+              <input type="number" id="withdrawFee" placeholder="2" step="0.1" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2.5 text-sm outline-none">
+            </div>
+            <button onclick="updateWithdrawSettings()" class="w-full bg-blue-600 text-white rounded-lg py-2.5 font-bold text-sm">Save Settings</button>
+          </div>
+        </div>
+
+        <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+          <h3 class="text-sm font-bold text-gray-900 mb-3">Pending Withdrawals</h3>
+          <div id="pendingWithdrawalsList" class="space-y-2 max-h-64 overflow-y-auto">
+            <p class="text-xs text-gray-500 text-center py-4">No pending withdrawals</p>
+          </div>
+        </div>
+      </div>      <!-- VNUM TAB -->
+      <div id="vnumTab" class="hidden space-y-4">
+        <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+          <h3 class="text-sm font-bold text-gray-900 mb-3">No1Verify API</h3>
+          <div class="space-y-3">
+            <div>
+              <label class="text-xs font-semibold text-gray-600 mb-1 block">API Key</label>
+              <input type="password" id="no1verifyKey" placeholder="Your API key" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2.5 text-sm outline-none font-mono">
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-gray-600 mb-1 block">Server</label>
+              <select id="no1verifyServer" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2.5 text-sm outline-none">
+                <option value="0">Server 0</option>
+                <option value="1">Server 1</option>
+                <option value="2">Server 2 - Cheapest</option>
+                <option value="3">Server 3</option>
+                <option value="4">Server 4</option>
+                <option value="5">Server 5</option>
+                <option value="6">Server 6</option>
+                <option value="7">Server 7</option>
+                <option value="8">Server 8</option>
+                <option value="9">Server 9</option>
+                <option value="10">Server 10</option>
+                <option value="11">Server 11</option>
+                <option value="12">Server 12</option>
+                <option value="13">Server 13</option>
+              </select>
+            </div>
+            <button onclick="saveNo1VerifyConfig()" class="w-full bg-blue-600 text-white rounded-lg py-2.5 font-bold text-sm">Save API Config</button>
+          </div>
+        </div>
+
+        <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+          <h3 class="text-sm font-bold text-gray-900 mb-3">Price Management</h3>
+          <div class="space-y-3">
+            <div>
+              <label class="text-xs font-semibold text-gray-600 mb-1 block">Service</label>
+              <select id="vnumService" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2.5 text-sm outline-none">
+                <option value="whatsapp">WhatsApp</option>
+                <option value="telegram">Telegram</option>
+                <option value="facebook">Facebook</option>
+                <option value="instagram">Instagram</option>
+                <option value="paypal">PayPal</option>
+                <option value="tiktok">TikTok</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-gray-600 mb-1 block">Country Code</label>
+              <input type="text" id="vnumCountry" placeholder="US" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2.5 text-sm outline-none">
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-gray-600 mb-1 block">Your Price (₦)</label>
+              <input type="number" id="vnumPrice" placeholder="300" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2.5 text-sm outline-none">
+            </div>
+            <button onclick="setVnumPrice()" class="w-full bg-green-600 text-white rounded-lg py-2.5 font-bold text-sm">Set Price</button>
+          </div>
+        </div>
+
+        <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+          <h3 class="text-sm font-bold text-gray-900 mb-3">Current Prices</h3>
+          <div id="vnumPricesList" class="space-y-2 max-h-96 overflow-y-auto">
+            <p class="text-xs text-gray-500 text-center py-4">No prices loaded</p>
+          </div>
+          <button onclick="refreshVnumPrices()" class="w-full bg-gray-900 text-white rounded-lg py-2.5 font-bold text-sm mt-3">Refresh Prices</button>
+        </div>
+      </div>
+
+      <!-- USERS TAB -->
+      <div id="usersTab" class="hidden space-y-4">
+        <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+          <h3 class="text-sm font-bold text-gray-900 mb-3">Search User</h3>
+          <div class="flex gap-2">
+            <input type="text" id="searchUserId" placeholder="User ID or Username" class="flex-1 bg-gray-50 border border-gray-200 rounded-lg px-3 py-2.5 text-sm outline-none">
+            <button onclick="searchUser()" class="bg-blue-600 text-white rounded-lg px-4 py-2.5 font-bold text-sm">Search</button>
+          </div>
+        </div>
+
+        <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+          <h3 class="text-sm font-bold text-gray-900 mb-3">User Management</h3>
+          <div id="userDetails" class="hidden space-y-3">
+            <div class="bg-gray-50 rounded-lg p-3">
+              <p class="text-xs text-gray-500">User ID</p>
+              <p class="text-sm font-bold text-gray-900" id="userDetailId">-</p>
+            </div>
+            <div class="bg-gray-50 rounded-lg p-3">
+              <p class="text-xs text-gray-500">Username</p>
+              <p class="text-sm font-bold text-gray-900" id="userDetailUsername">-</p>
+            </div>
+            <div class="bg-gray-50 rounded-lg p-3">
+              <p class="text-xs text-gray-500">Balance</p>
+              <p class="text-sm font-bold text-gray-900" id="userDetailBalance">₦0</p>
+            </div>
+            <div class="bg-gray-50 rounded-lg p-3">
+              <p class="text-xs text-gray-500">Referrals</p>
+              <p class="text-sm font-bold text-gray-900" id="userDetailReferrals">0</p>
+            </div>
+            <div class="space-y-2">
+              <button onclick="banUser()" class="w-full bg-red-600 text-white rounded-lg py-2.5 font-bold text-sm">Ban User</button>
+              <button onclick="unbanUser()" class="w-full bg-green-600 text-white rounded-lg py-2.5 font-bold text-sm">Unban User</button>
+              <button onclick="resetUserPassword()" class="w-full bg-amber-600 text-white rounded-lg py-2.5 font-bold text-sm">Reset Password</button>
+            </div>
+            <div class="flex gap-2">
+              <input type="number" id="creditAmount" placeholder="Amount" class="flex-1 bg-gray-50 border border-gray-200 rounded-lg px-3 py-2.5 text-sm outline-none">
+              <button onclick="creditUser()" class="bg-blue-600 text-white rounded-lg px-4 py-2.5 font-bold text-sm">Credit</button>
+            </div>
+          </div>
+          <p id="noUserFound" class="text-xs text-gray-500 text-center py-4">Search for a user to manage</p>
+        </div>
+
+        <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+          <h3 class="text-sm font-bold text-gray-900 mb-3">Recent Users</h3>
+          <div id="recentUsersList" class="space-y-2 max-h-64 overflow-y-auto">
+            <p class="text-xs text-gray-500 text-center py-4">Loading...</p>
+          </div>
+        </div>
+      </div>      <!-- ADMINS TAB -->
+      <div id="adminsTab" class="hidden space-y-4">
+        <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+          <h3 class="text-sm font-bold text-gray-900 mb-3">Add New Admin</h3>
+          <div class="space-y-3">
+            <div>
+              <label class="text-xs font-semibold text-gray-600 mb-1 block">Telegram User ID</label>
+              <input type="text" id="newAdminId" placeholder="123456789" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2.5 text-sm outline-none font-mono">
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-gray-600 mb-1 block">Admin Name</label>
+              <input type="text" id="newAdminName" placeholder="John Admin" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2.5 text-sm outline-none">
+            </div>
+            <button onclick="addAdmin()" class="w-full bg-blue-600 text-white rounded-lg py-2.5 font-bold text-sm">Add Admin</button>
+          </div>
+        </div>
+
+        <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+          <h3 class="text-sm font-bold text-gray-900 mb-3">Current Admins</h3>
+          <div id="adminsList" class="space-y-2 max-h-64 overflow-y-auto">
+            <p class="text-xs text-gray-500 text-center py-4">Loading...</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- SETTINGS TAB -->
+      <div id="settingsTab" class="hidden space-y-4">
+        <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+          <h3 class="text-sm font-bold text-gray-900 mb-3">App Settings</h3>
+          <div class="space-y-3">
+            <div>
+              <label class="text-xs font-semibold text-gray-600 mb-1 block">App Name</label>
+              <input type="text" id="appName" placeholder="CashPlug Pro" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2.5 text-sm outline-none">
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-gray-600 mb-1 block">Telegram Support</label>
+              <input type="text" id="supportTelegram" placeholder="@support" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2.5 text-sm outline-none">
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-gray-600 mb-1 block">WhatsApp Support 1</label>
+              <input type="text" id="supportWhatsapp1" placeholder="+234..." class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2.5 text-sm outline-none">
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-gray-600 mb-1 block">WhatsApp Support 2</label>
+              <input type="text" id="supportWhatsapp2" placeholder="+234..." class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2.5 text-sm outline-none">
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+          <h3 class="text-sm font-bold text-gray-900 mb-3">Platform Fees</h3>
+          <div class="space-y-3">
+            <div>
+              <label class="text-xs font-semibold text-gray-600 mb-1 block">Platform Fee (%)</label>
+              <input type="number" id="platformFee" placeholder="5" step="0.1" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2.5 text-sm outline-none">
+              <p class="text-xs text-gray-500 mt-1">% charged on all transactions</p>
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-gray-600 mb-1 block">Task Creation Fee (₦)</label>
+              <input type="number" id="taskFee" placeholder="100" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2.5 text-sm outline-none">
+              <p class="text-xs text-gray-500 mt-1">Fixed fee when users post tasks</p>
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-gray-600 mb-1 block">Marketplace Listing Fee (₦)</label>
+              <input type="number" id="marketplaceFee" placeholder="50" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2.5 text-sm outline-none">
+              <p class="text-xs text-gray-500 mt-1">Fixed fee to list items for sale</p>
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-gray-600 mb-1 block">VNum Service Markup (₦)</label>
+              <input type="number" id="vnumMarkup" placeholder="50" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2.5 text-sm outline-none">
+              <p class="text-xs text-gray-500 mt-1">Extra fee added to No1Verify price</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+          <h3 class="text-sm font-bold text-gray-900 mb-3">Broadcast Message</h3>
+          <textarea id="broadcastMsg" placeholder="Type message to all users..." rows="3" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2.5 text-sm outline-none resize-none"></textarea>
+          <button onclick="sendBroadcast()" class="w-full bg-blue-600 text-white rounded-lg py-2.5 font-bold text-sm mt-2">Send to All Users</button>
+        </div>
+
+        <button onclick="updateSettings()" class="w-full bg-green-600 text-white rounded-lg py-3 font-bold text-sm">Save All Settings</button>
+      </div>
+
+    </main>
+  </div><script>
+  const tg = window.Telegram.WebApp;
+  tg.ready();
+  tg.expand();
+
+  let paystackEnabled = false;
+  let autoWithdrawEnabled = false;
+  let currentUserId = null;
+  const ADMIN_PASSWORD = 'admin123'; // Change this
+
+  document.getElementById('adminId').textContent = tg.initDataUnsafe?.user?.id || 'Unknown';
+
+  function checkAdminPassword() {
+    const password = document.getElementById('adminPassword').value;
+    const errorMsg = document.getElementById('errorMsg');
+    if (password === ADMIN_PASSWORD) {
+      document.getElementById('lockScreen').style.display = 'none';
+      loadDashboard();
+    } else {
+      errorMsg.textContent = 'Invalid password';
+      document.getElementById('adminPassword').value = '';
+      setTimeout(() => errorMsg.textContent = '', 2000);
+    }
+  }
+
+  function logoutAdmin() {
+    document.getElementById('lockScreen').style.display = 'flex';
+    document.getElementById('adminPassword').value = '';
+  }
+
+  function switchTab(tab) {
+    const tabs = ['deposit', 'withdraw', 'vnum', 'users', 'admins', 'settings'];
+    tabs.forEach(t => {
+      document.getElementById(t + 'Tab').classList.add('hidden');
+      const tabBtn = document.getElementById('tab-' + t);
+      tabBtn.classList.remove('bg-white', 'text-gray-900', 'shadow-sm');
+      tabBtn.classList.add('text-gray-600');
+    });
+    document.getElementById(tab + 'Tab').classList.remove('hidden');
+    const activeBtn = document.getElementById('tab-' + tab);
+    activeBtn.classList.add('bg-white', 'text-gray-900', 'shadow-sm');
+    activeBtn.classList.remove('text-gray-600');
+  }
+
+  function loadDashboard() {
+    tg.sendData(JSON.stringify({action: 'admin_load_dashboard'}));
+  }
+
+  // Deposit Functions
+  function updateDepositAccount() {
+    const bankName = document.getElementById('depositBankName').value;
+    const accountNum = document.getElementById('depositAccountNum').value;
+    const accountName = document.getElementById('depositAccountName').value;
+    if (!bankName || !accountNum || !accountName) return tg.showAlert('Fill all fields');
+    tg.sendData(JSON.stringify({
+      action: 'admin_update_deposit_account',
+      bank_name: bankName,
+      account_number: accountNum,
+      account_name: accountName
+    }));
+    tg.showAlert('Deposit account updated');
+  }
+
+  function togglePaystack() {
+    paystackEnabled = !paystackEnabled;
+    const toggle = document.getElementById('paystackToggle');
+    const circle = toggle.querySelector('div');
+    if (paystackEnabled) {
+      toggle.classList.remove('bg-gray-300');
+      toggle.classList.add('bg-green-600');
+      circle.style.transform = 'translateX(24px)';
+    } else {
+      toggle.classList.remove('bg-green-600');
+      toggle.classList.add('bg-gray-300');
+      circle.style.transform = 'translateX(0)';
+    }
+  }
+
+  function savePaystackConfig() {
+    const publicKey = document.getElementById('paystackPublicKey').value;
+    const secretKey = document.getElementById('paystackSecretKey').value;
+    tg.sendData(JSON.stringify({
+      action: 'admin_save_paystack',
+      enabled: paystackEnabled,
+      public_key: publicKey,
+      secret_key: secretKey
+    }));
+    tg.showAlert('Paystack config saved');
+  }
+
+  // Withdraw Functions
+  function toggleAutoWithdraw() {
+    autoWithdrawEnabled = !autoWithdrawEnabled;
+    const toggle = document.getElementById('autoWithdrawToggle');
+    const circle = toggle.querySelector('div');
+    if (autoWithdrawEnabled) {
+      toggle.classList.remove('bg-gray-300');
+      toggle.classList.add('bg-green-600');
+      circle.style.transform = 'translateX(24px)';
+    } else {
+      toggle.classList.remove('bg-green-600');
+      toggle.classList.add('bg-gray-300');
+      circle.style.transform = 'translateX(0)';
+    }
+  }
+
+  function updateWithdrawSettings() {
+    const min = document.getElementById('minWithdraw').value;
+    const max = document.getElementById('maxWithdraw').value;
+    const fee = document.getElementById('withdrawFee').value;
+    tg.sendData(JSON.stringify({
+      action: 'admin_update_withdraw_settings',
+      auto_enabled: autoWithdrawEnabled,
+      min_amount: parseInt(min),
+      max_amount: parseInt(max),
+      fee_percent: parseFloat(fee)
+    }));
+    tg.showAlert('Withdraw settings saved');
+  }
+
+  // VNum Functions
+  function saveNo1VerifyConfig() {
+    const key = document.getElementById('no1verifyKey').value;
+    const server = document.getElementById('no1verifyServer').value;
+    if (!key) return tg.showAlert('Enter API key');
+    tg.sendData(JSON.stringify({
+      action: 'admin_save_no1verify',
+      api_key: key,
+      server: parseInt(server)
+    }));
+    tg.showAlert('No1Verify config saved');
+  }
+
+  function setVnumPrice() {
+    const service = document.getElementById('vnumService').value;
+    const country = document.getElementById('vnumCountry').value;
+    const price = document.getElementById('vnumPrice').value;
+    if (!service || !country || !price) return tg.showAlert('Fill all fields');
+    tg.sendData(JSON.stringify({
+      action: 'admin_set_vnum_price',
+      service: service,
+      country: country,
+      price: parseInt(price)
+    }));
+    document.getElementById('vnumPrice').value = '';
+    tg.showAlert('Price set');
+  }
+
+  function refreshVnumPrices() {
+    tg.sendData(JSON.stringify({action: 'admin_get_vnum_prices'}));
+  }
+
+  // User Functions
+  function searchUser() {
+    const query = document.getElementById('searchUserId').value;
+    if (!query) return tg.showAlert('Enter user ID');
+    tg.sendData(JSON.stringify({action: 'admin_search_user', query: query}));
+  }
+
+  function banUser() {
+    if (!currentUserId) return;
+    tg.sendData(JSON.stringify({action: 'admin_ban_user', user_id: currentUserId}));
+    tg.showAlert('User banned');
+  }
+
+  function unbanUser() {
+    if (!currentUserId) return;
+    tg.sendData(JSON.stringify({action: 'admin_unban_user', user_id: currentUserId}));
+    tg.showAlert('User unbanned');
+  }
+
+  function resetUserPassword() {
+    if (!currentUserId) return;
+    tg.sendData(JSON.stringify({action: 'admin_reset_password', user_id: currentUserId}));
+    tg.showAlert('Password reset sent');
+  }
+
+  function creditUser() {
+    const amount = document.getElementById('creditAmount').value;
+    if (!currentUserId || !amount) return tg.showAlert('Enter amount');
+    tg.sendData(JSON.stringify({
+      action: 'admin_credit_user',
+      user_id: currentUserId,
+      amount: parseInt(amount)
+    }));
+    document.getElementById('creditAmount').value = '';
+    tg.showAlert('User credited');
+  }
+
+  // Admin Functions
+  function addAdmin() {
+    const adminId = document.getElementById('newAdminId').value;
+    const adminName = document.getElementById('newAdminName').value;
+    if (!adminId || !adminName) return tg.showAlert('Fill all fields');
+    tg.sendData(JSON.stringify({
+      action: 'admin_add_admin',
+      admin_id: adminId,
+      admin_name: adminName
+    }));
+    document.getElementById('newAdminId').value = '';
+    document.getElementById('newAdminName').value = '';
+    tg.showAlert('Admin added');
+  }
+
+  // Settings Functions
+  function updateSettings() {
+    const platformFee = document.getElementById('platformFee').value;
+    const taskFee = document.getElementById('taskFee').value;
+    const marketplaceFee = document.getElementById('marketplaceFee').value;
+    const vnumMarkup = document.getElementById('vnumMarkup').value;
+    const appName = document.getElementById('appName').value;
+    const supportTelegram = document.getElementById('supportTelegram').value;
+    const supportWhatsapp1 = document.getElementById('supportWhatsapp1').value;
+    const supportWhatsapp2 = document.getElementById('supportWhatsapp2').value;
+    
+    tg.sendData(JSON.stringify({
+      action: 'admin_update_settings',
+      platform_fee: parseFloat(platformFee),
+      task_fee: parseInt(taskFee),
+      marketplace_fee: parseInt(marketplaceFee),
+      vnum_markup: parseInt(vnumMarkup),
+      app_name: appName,
+      support_telegram: supportTelegram,
+      support_whatsapp1: supportWhatsapp1,
+      support_whatsapp2: supportWhatsapp2
+    }));
+    tg.showAlert('Settings saved');
+  }
+
+  function sendBroadcast() {
+    const msg = document.getElementById('broadcastMsg').value;
+    if (!msg) return tg.showAlert('Enter message');
+    tg.sendData(JSON.stringify({action: 'admin_broadcast', message: msg}));
+    document.getElementById('broadcastMsg').value = '';
+    tg.showAlert('Broadcast sent');
+  }
+
+  // Initialize
+  document.getElementById('adminPassword').addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') checkAdminPassword();
+  });
+
+  lucide.createIcons();
+</script>
+
+</body>
+</html>

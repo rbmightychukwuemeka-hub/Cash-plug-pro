@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Welcome | CashPlug Pro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body class="bg-blue-600 text-white font-sans">
+
+  <div class="w-full max-w-sm mx-auto h-screen bg-gradient-to-br from-blue-600 to-indigo-800 flex flex-col relative overflow-hidden">
+
+    <!-- LOADING OVERLAY -->
+    <div id="loadingOverlay" class="hidden fixed inset-0 bg-blue-600/95 backdrop-blur-sm z-50 flex flex-col items-center justify-center">
+      <div class="w-16 h-16 border-4 border-white/30 border-t-white rounded-full animate-spin mb-4"></div>
+      <p id="loadingText" class="text-white font-semibold text-sm">Loading...</p>
+    </div>
+
+    <div class="flex-1 overflow-y-auto hide-scrollbar">
+      <div class="flex flex-col items-center justify-center p-6 text-center z-10 min-h-full">
+
+        <div class="w-20 h-20 bg-white/20 backdrop-blur-md rounded-3xl flex items-center justify-center text-white mb-5 shadow-2xl animate-bounce">
+          <i data-lucide="zap" class="w-10 h-10"></i>
+        </div>
+
+        <h1 class="text-3xl font-extrabold tracking-tight mb-3">Welcome to CashPlug Pro</h1>
+        <p class="text-blue-100 text-sm mb-6 px-2">Your ultimate mini-app for managing funds, exploring the marketplace, and earning seamlessly.</p>
+
+        <!-- WHAT WE OFFER SECTION -->
+        <div class="w-full mb-6">
+          <h2 class="text-base font-bold mb-3 text-white/90">What We Offer</h2>
+          <div class="grid grid-cols-2 gap-2.5">
+
+            <div class="bg-white/10 backdrop-blur-md rounded-xl p-3 border border-white/20">
+              <div class="w-9 h-9 bg-white/20 rounded-lg flex items-center justify-center mb-2 mx-auto">
+                <i data-lucide="wallet" class="w-4 h-4"></i>
+              </div>
+              <p class="text-xs font-semibold">Secure Wallet</p>
+              <p class="text-[10px] text-blue-100 mt-0.5">Deposit & withdraw</p>
+            </div>
+
+            <div class="bg-white/10 backdrop-blur-md rounded-xl p-3 border border-white/20">
+              <div class="w-9 h-9 bg-white/20 rounded-lg flex items-center justify-center mb-2 mx-auto">
+                <i data-lucide="smartphone" class="w-4 h-4"></i>
+              </div>
+              <p class="text-xs font-semibold">Virtual Numbers</p>
+              <p class="text-[10px] text-blue-100 mt-0.5">50+ countries</p>
+            </div>
+
+            <div class="bg-white/10 backdrop-blur-md rounded-xl p-3 border border-white/20">
+              <div class="w-9 h-9 bg-white/20 rounded-lg flex items-center justify-center mb-2 mx-auto">
+                <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+              </div>
+              <p class="text-xs font-semibold">Marketplace</p>
+              <p class="text-[10px] text-blue-100 mt-0.5">Buy & sell goods</p>
+            </div>
+
+            <div class="bg-white/10 backdrop-blur-md rounded-xl p-3 border border-white/20">
+              <div class="w-9 h-9 bg-white/20 rounded-lg flex items-center justify-center mb-2 mx-auto">
+                <i data-lucide="trending-up" class="w-4 h-4"></i>
+              </div>
+              <p class="text-xs font-semibold">Easy Earnings</p>
+              <p class="text-[10px] text-blue-100 mt-0.5">Multiple ways</p>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- DYNAMIC BUTTON - CHANGES FOR NEW/EXISTING USER -->
+        <button id="startBtn" class="w-full bg-white text-blue-600 rounded-2xl py-3.5 font-bold text-base transition shadow-xl hover:bg-gray-50 flex items-center justify-center gap-2">
+          <span id="btnText">Loading...</span> <i data-lucide="arrow-right" class="w-5 h-5"></i>
+        </button>
+
+        <p class="text-xs text-blue-200 mt-4">Trusted by 10,000+ users worldwide</p>
+      </div>
+    </div>
+
+    <div class="absolute top-0 right-0 -mt-20 -mr-20 w-72 h-72 bg-white opacity-10 rounded-full blur-3xl"></div>
+    <div class="absolute bottom-0 left-0 -mb-20 -ml-20 w-72 h-72 bg-indigo-500 opacity-20 rounded-full blur-3xl"></div>
+
+  </div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
+    tg.BackButton.hide();
+    lucide.createIcons();
+
+    // Get Telegram user data
+    const userData = tg.initDataUnsafe?.user || {};
+    const userId = userData.id || 'guest';
+    const userName = userData.first_name || userData.username || 'Guest';
+    const savedUser = JSON.parse(localStorage.getItem('cashplug_user') || 'null');
+
+    const btn = document.getElementById('startBtn');
+    const btnText = document.getElementById('btnText');
+    const overlay = document.getElementById('loadingOverlay');
+    const loadingText = document.getElementById('loadingText');
+
+    let isExistingUser = false;
+
+    // CHECK IF USER EXISTS
+    if (savedUser && savedUser.id === userId) {
+      isExistingUser = true;
+      btnText.innerText = 'Login';
+    } else {
+      isExistingUser = false;
+      btnText.innerText = 'Get Started';
+    }
+
+    // HANDLE BUTTON CLICK
+    btn.addEventListener('click', function() {
+      btn.disabled = true;
+      btn.classList.add('opacity-50');
+      overlay.classList.remove('hidden');
+
+      if (isExistingUser) {
+        // EXISTING USER - LOGIN FLOW
+        loadingText.innerText = 'Logging in...';
+
+        setTimeout(() => {
+          loadingText.innerText = 'Welcome back!';
+
+          // Tell bot user logged in
+          tg.sendData(JSON.stringify({
+            action: 'user_login',
+            user_id: userId,
+            name: userName,
+            username: userData.username || 'none'
+          }));
+
+          // Enter home after 1 second
+          setTimeout(() => {
+            window.location.href = `./home.html?id=${userId}&name=${userName}`;
+          }, 1000);
+
+        }, 3000);
+
+      } else {
+        // NEW USER - REGISTRATION FLOW
+        loadingText.innerText = 'Creating your account...';
+
+        setTimeout(() => {
+          loadingText.innerText = 'Account created!';
+
+          // Save user data
+          localStorage.setItem('cashplug_user', JSON.stringify({id: userId, name: userName}));
+
+          // Tell bot user registered
+          tg.sendData(JSON.stringify({
+            action: 'user_registered',
+            user_id: userId,
+            name: userName,
+            username: userData.username || 'none'
+          }));
+
+          // Enter home after 1 second
+          setTimeout(() => {
+            window.location.href = `./home.html?id=${userId}&name=${userName}`;
+          }, 1000);
+
+        }, 6000);
+      }
+    });
+  </script>
+  <script src="script.js"></script>
+</body>
+</html>

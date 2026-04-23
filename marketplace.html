@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Marketplace | CashPlug Pro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body class="bg-gray-100 text-gray-900 font-sans">
+
+  <div class="w-full max-w-sm mx-auto h-screen bg-white flex flex-col relative shadow-2xl overflow-hidden">
+
+    <header class="pt-6 pb-3 px-5 bg-white/80 backdrop-blur-md z-10 sticky top-0 border-b border-gray-100 flex justify-between items-center">
+      <div>
+        <h1 class="text-xl font-bold tracking-tight text-gray-900">Marketplace</h1>
+        <p class="text-xs text-gray-400">ID: <span id="userId">---</span></p>
+      </div>
+      <button onclick="togglePostForm()" class="w-9 h-9 rounded-full bg-blue-600 flex items-center justify-center text-white hover:bg-blue-700 transition">
+        <i data-lucide="plus" class="w-5 h-5"></i>
+      </button>
+    </header>
+
+    <main class="flex-1 overflow-y-auto pb-20 hide-scrollbar">
+
+      <!-- POST PRODUCT FORM - HIDDEN BY DEFAULT -->
+      <div id="postForm" class="hidden p-5 bg-gray-50 border-b border-gray-200">
+        <h2 class="text-lg font-bold mb-4">Post New Item</h2>
+        <div class="space-y-3">
+          <div>
+            <label class="text-xs font-semibold text-gray-600 mb-1 block">Product Image</label>
+            <input id="prodImage" type="file" accept="image/*" class="w-full text-xs bg-white border border-gray-200 rounded-xl px-3 py-2 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-blue-50 file:text-blue-600">
+          </div>
+
+          <div>
+            <label class="text-xs font-semibold text-gray-600 mb-1 block">Product Name</label>
+            <input id="prodName" type="text" placeholder="e.g. Premium Logo Pack" class="w-full bg-white border border-gray-200 rounded-xl px-3 py-2.5 text-sm outline-none">
+          </div>
+
+          <div>
+            <label class="text-xs font-semibold text-gray-600 mb-1 block">Category</label>
+            <select id="prodCat" class="w-full bg-white border border-gray-200 rounded-xl px-3 py-2.5 text-sm outline-none">
+              <option value="digital">Digital</option>
+              <option value="accounts">Accounts</option>
+              <option value="services">Services</option>
+              <option value="physical">Physical Goods</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="text-xs font-semibold text-gray-600 mb-1 block">Description</label>
+            <textarea id="prodDesc" placeholder="Describe your product..." rows="2" class="w-full bg-white border border-gray-200 rounded-xl px-3 py-2.5 text-sm outline-none"></textarea>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs font-semibold text-gray-600 mb-1 block">Price (₦)</label>
+              <input id="prodPrice" type="number" placeholder="5000" class="w-full bg-white border border-gray-200 rounded-xl px-3 py-2.5 text-sm outline-none">
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-gray-600 mb-1 block">Your Phone</label>
+              <input id="prodPhone" type="tel" placeholder="08012345678" class="w-full bg-white border border-gray-200 rounded-xl px-3 py-2.5 text-sm outline-none">
+            </div>
+          </div>
+
+          <!-- UPDATED: ONLY 2 SAFE PAYMENT OPTIONS -->
+          <div>
+            <label class="text-xs font-semibold text-gray-600 mb-1 block">Payment Method</label>
+            <select id="paymentMethod" class="w-full bg-white border border-gray-200 rounded-xl px-3 py-2.5 text-sm outline-none">
+              <option value="delivery">Payment on Delivery - Buyer pays when received</option>
+              <option value="escrow">System Payout - We hold funds, release when verified</option>
+            </select>
+            <p class="text-xs text-green-600 mt-1 font-semibold">
+              <i data-lucide="shield-check" class="w-3 h-3 inline"></i>
+              Both methods protect against scams
+            </p>
+          </div>
+
+          <!-- UPDATED: UP TO 30 DAYS -->
+          <div>
+            <label class="text-xs font-semibold text-gray-600 mb-1 block">List Duration</label>
+            <select id="listHours" onchange="calcFee()" class="w-full bg-white border border-gray-200 rounded-xl px-3 py-2.5 text-sm outline-none">
+              <option value="1">1 Hour - ₦50</option>
+              <option value="6">6 Hours - ₦300</option>
+              <option value="12">12 Hours - ₦600</option>
+              <option value="24">24 Hours - ₦1,200</option>
+              <option value="48">48 Hours - ₦2,400</option>
+              <option value="168">7 Days - ₦8,400</option>
+              <option value="336">14 Days - ₦16,800</option>
+              <option value="720">30 Days - ₦36,000</option>
+            </select>
+          </div>
+
+          <div class="bg-blue-50 rounded-xl p-3 flex justify-between items-center">
+            <span class="text-sm font-semibold text-gray-700">Listing Fee:</span>
+            <span id="listingFee" class="text-lg font-bold text-blue-600">₦50</span>
+          </div>
+
+          <button onclick="submitProduct()" class="w-full bg-blue-600 text-white py-3 rounded-xl font-bold text-sm hover:bg-blue-700 transition">
+            Pay Fee & Post Item
+          </button>
+        </div>
+      </div>
+
+      <!-- CATEGORIES -->
+      <div class="p-5">
+        <div class="flex gap-2 overflow-x-auto pb-4 hide-scrollbar">
+          <button id="cat-all" onclick="filterCat('all')" class="px-4 py-2 bg-gray-900 text-white rounded-full text-xs font-semibold whitespace-nowrap">All Items</button>
+          <button id="cat-digital" onclick="filterCat('digital')" class="px-4 py-2 bg-gray-100 text-gray-600 rounded-full text-xs font-semibold whitespace-nowrap">Digital</button>
+          <button id="cat-accounts" onclick="filterCat('accounts')" class="px-4 py-2 bg-gray-100 text-gray-600 rounded-full text-xs font-semibold whitespace-nowrap">Accounts</button>
+          <button id="cat-services" onclick="filterCat('services')" class="px-4 py-2 bg-gray-100 text-gray-600 rounded-full text-xs font-semibold whitespace-nowrap">Services</button>
+          <button id="cat-physical" onclick="filterCat('physical')" class="px-4 py-2 bg-gray-100 text-gray-600 rounded-full text-xs font-semibold whitespace-nowrap">Physical</button>
+        </div>
+
+        <!-- PRODUCT GRID -->
+        <div class="grid grid-cols-2 gap-3" id="productGrid">
+          <div class="col-span-2 bg-gray-50 rounded-xl p-6 text-center text-gray-400 text-sm">
+            <i data-lucide="package" class="w-10 h-10 mx-auto mb-2 opacity-50"></i>
+            Loading products...
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav class="absolute bottom-0 w-full bg-white border-t border-gray-100 px-4 py-2.5 pb-5">
+      <div class="flex justify-between items-center">
+        <button onclick="goToPage('home.html')" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-gray-900 transition-colors">
+          <i data-lucide="home" class="w-5 h-5"></i>
+          <span class="text-[9px] font-medium">Home</span>
+        </button>
+        <button onclick="goToPage('marketplace.html')" class="flex flex-col items-center gap-0.5 text-blue-600">
+          <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+          <span class="text-[9px] font-bold">Market</span>
+        </button>
+        <button onclick="goToPage('earn.html')" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-gray-900 transition-colors">
+          <i data-lucide="trending-up" class="w-5 h-5"></i>
+          <span class="text-[9px] font-medium">Earn</span>
+        </button>
+        <button onclick="goToPage('wallet.html')" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-gray-900 transition-colors">
+          <i data-lucide="wallet" class="w-5 h-5"></i>
+          <span class="text-[9px] font-medium">Wallet</span>
+        </button>
+        <button onclick="goToPage('profile.html')" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-gray-900 transition-colors">
+          <i data-lucide="user" class="w-5 h-5"></i>
+          <span class="text-[9px] font-medium">Profile</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
+    tg.BackButton.show();
+    tg.BackButton.onClick(() => window.location.href = 'home.html');
+    lucide.createIcons();
+
+    // === USER DATA SYNC ===
+    const params = new URLSearchParams(window.location.search);
+    const userData = tg.initDataUnsafe?.user || {};
+    const savedUser = JSON.parse(localStorage.getItem('cashplug_user') || '{}');
+    
+    const userId = params.get('id') || userData.id || savedUser.id || 'guest';
+    const userName = params.get('name') || userData.first_name || userData.username || savedUser.name || 'Guest';
+    
+    document.getElementById('userId').innerText = userId;
+    localStorage.setItem('cashplug_user', JSON.stringify({id: userId, name: userName}));
+
+    // Check if opened with?action=post
+    if(params.get('action') === 'post') {
+      document.getElementById('postForm').classList.remove('hidden');
+    }
+
+    tg.sendData(JSON.stringify({action: 'get_products', user_id: userId}));
+
+    function goToPage(page) {
+      window.location.href = page + `?id=${userId}&name=${userName}`;
+    }
+
+    function togglePostForm() {
+      document.getElementById('postForm').classList.toggle('hidden');
+    }
+
+    // UPDATED FEE CALCULATION - ₦50 per hour, up to 30 days
+    function calcFee() {
+      const hours = parseInt(document.getElementById('listHours').value);
+      const fee = hours * 50;
+      document.getElementById('listingFee').innerText = '₦' + fee.toLocaleString();
+    }
+
+    // Submit product to bot - ONLY SAFE PAYMENT METHODS
+    function submitProduct() {
+      const name = document.getElementById('prodName').value;
+      const desc = document.getElementById('prodDesc').value;
+      const price = document.getElementById('prodPrice').value;
+      const phone = document.getElementById('prodPhone').value;
+      const hours = document.getElementById('listHours').value;
+      const cat = document.getElementById('prodCat').value;
+      const payment = document.getElementById('paymentMethod').value;
+      const imageFile = document.getElementById('prodImage').files[0];
+
+      if(!name ||!desc ||!price ||!phone ||!imageFile) {
+        tg.showAlert('Please fill all fields and select an image');
+        return;
+      }
+
+      tg.sendData(JSON.stringify({
+        action: 'post_product',
+        user_id: userId,
+        name: name,
+        description: desc,
+        price: price,
+        phone: phone,
+        category: cat,
+        payment_method: payment,
+        list_hours: hours,
+        listing_fee: hours * 50
+      }));
+      tg.showAlert('Processing payment and posting...');
+      tg.close();
+    }
+
+    function buyProduct(id, price, name, payment_method) {
+      tg.sendData(JSON.stringify({
+        action: 'buy_product',
+        user_id: userId,
+        product_id: id,
+        price: price,
+        name: name,
+        payment_method: payment_method
+      }));
+      tg.close();
+    }
+
+    // === FIXED CATEGORY FILTER ===
+    let currentCat = 'all';
+    function filterCat(cat) {
+      currentCat = cat;
+      
+      // Update button styles
+      ['all', 'digital', 'accounts', 'services', 'physical'].forEach(c => {
+        const btn = document.getElementById('cat-' + c);
+        if(c === cat) {
+          btn.className = 'px-4 py-2 bg-gray-900 text-white rounded-full text-xs font-semibold whitespace-nowrap';
+        } else {
+          btn.className = 'px-4 py-2 bg-gray-100 text-gray-600 rounded-full text-xs font-semibold whitespace-nowrap';
+        }
+      });
+      
+      tg.sendData(JSON.stringify({action: 'filter_products', category: cat, user_id: userId}));
+    }
+
+    // Listen for products from bot
+    window.addEventListener('message', (event) => {
+      if(event.data.products) {
+        const grid = document.getElementById('productGrid');
+        if(event.data.products.length > 0) {
+          grid.innerHTML = event.data.products.map(p => `
+            <div class="bg-gray-50 rounded-xl p-3 border border-gray-100 flex flex-col">
+              <div class="w-full h-20 bg-gray-200 rounded-lg mb-2 overflow-hidden relative">
+                <img src="${p.image_url}" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<i data-lucide=image class=w-6 h-6 text-gray-400></i>'">
+                ${p.payment_method === 'delivery'? '<span class="absolute top-1 right-1 bg-orange-500 text-white text-[8px] px-1.5 py-0.5 rounded-full font-bold">POD</span>' : ''}
+                ${p.payment_method === 'escrow'? '<span class="absolute top-1 right-1 bg-green-500 text-white text-[8px] px-1.5 py-0.5 rounded-full font-bold">SAFE</span>' : ''}
+              </div>
+              <h4 class="font-bold text-gray-900 text-xs mb-0.5 line-clamp-1">${p.name}</h4>
+              <p class="text-xs text-gray-500 mb-2 line-clamp-1">By ${p.seller}</p>
+              <div class="mt-auto flex justify-between items-center">
+                <span class="font-extrabold text-blue-600 text-sm">₦${p.price}</span>
+                <button onclick="buyProduct(${p.id}, ${p.price}, '${p.name}', '${p.payment_method}')" class="w-7 h-7 rounded-full bg-gray-900 flex items-center justify-center text-white hover:bg-blue-600 transition">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+          `).join('');
+          lucide.createIcons();
+        } else {
+          grid.innerHTML = `
+            <div class="col-span-2 bg-gray-50 rounded-xl p-6 text-center text-gray-400 text-sm">
+              <i data-lucide="package-x" class="w-10 h-10 mx-auto mb-2 opacity-50"></i>
+              No products in ${currentCat === 'all'? 'marketplace' : currentCat}
+            </div>
+          `;
+          lucide.createIcons();
+        }
+      }
+    });
+  </script>
+  <script src="script.js"></script>
+</body>
+</html>

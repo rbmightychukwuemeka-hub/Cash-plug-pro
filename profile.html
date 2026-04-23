@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Profile | CashPlug Pro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body class="bg-gray-100 text-gray-900 font-sans">
+
+  <div class="w-full max-w-sm mx-auto h-screen bg-white flex flex-col relative shadow-2xl overflow-hidden">
+
+    <header class="pt-6 pb-3 px-5 bg-white/80 backdrop-blur-md z-10 sticky top-0 border-b border-gray-100 flex justify-between items-center">
+      <div>
+        <h1 class="text-xl font-bold tracking-tight text-gray-900">Profile</h1>
+        <p class="text-xs text-gray-400">ID: <span id="userId">---</span></p>
+      </div>
+      <button onclick="toggleSettings()" class="w-9 h-9 rounded-full bg-gray-50 flex items-center justify-center text-gray-600 hover:bg-gray-100 active:scale-95 transition">
+        <i data-lucide="settings" class="w-5 h-5"></i>
+      </button>
+    </header>
+
+    <main class="flex-1 overflow-y-auto pb-20 hide-scrollbar p-5">
+      <!-- User Info + Balance -->
+      <div class="bg-gradient-to-br from-blue-600 to-indigo-700 rounded-2xl p-5 text-white shadow-lg mb-5">
+        <div class="flex items-center gap-3 mb-4">
+          <div id="userAvatar" class="w-14 h-14 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center text-white text-xl font-bold">
+            CP
+          </div>
+          <div class="flex-1">
+            <h2 id="userName" class="text-lg font-bold">Loading...</h2>
+            <p id="userHandle" class="text-blue-100 text-xs">@loading</p>
+          </div>
+          <span id="userBadge" class="px-2 py-1 bg-white/20 backdrop-blur-md text-white text-xs font-bold rounded-lg">Member</span>
+        </div>
+        <div class="border-t border-white/20 pt-3">
+          <p class="text-blue-100 text-xs mb-1">Available Balance</p>
+          <p id="userBalance" class="text-2xl font-extrabold">₦0.00</p>
+        </div>
+      </div>
+
+      <!-- Menu Options -->
+      <div class="space-y-2">
+        <button onclick="goToPage('wallet.html')" class="w-full bg-gray-50 hover:bg-gray-100 active:scale-[0.98] transition-all rounded-2xl p-3.5 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-white flex items-center justify-center text-gray-600 shadow-sm">
+              <i data-lucide="wallet" class="w-4 h-4"></i>
+            </div>
+            <span class="font-semibold text-gray-800 text-sm">My Wallet</span>
+          </div>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-gray-400"></i>
+        </button>
+
+        <button onclick="goToPage('wallet.html?action=history')" class="w-full bg-gray-50 hover:bg-gray-100 active:scale-[0.98] transition-all rounded-2xl p-3.5 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-white flex items-center justify-center text-gray-600 shadow-sm">
+              <i data-lucide="history" class="w-4 h-4"></i>
+            </div>
+            <span class="font-semibold text-gray-800 text-sm">Transaction History</span>
+          </div>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-gray-400"></i>
+        </button>
+
+        <button onclick="openSecurity()" class="w-full bg-gray-50 hover:bg-gray-100 active:scale-[0.98] transition-all rounded-2xl p-3.5 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-white flex items-center justify-center text-gray-600 shadow-sm">
+              <i data-lucide="shield" class="w-4 h-4"></i>
+            </div>
+            <span class="font-semibold text-gray-800 text-sm">Security & PIN</span>
+          </div>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-gray-400"></i>
+        </button>
+
+        <button onclick="openSupport()" class="w-full bg-gray-50 hover:bg-gray-100 active:scale-[0.98] transition-all rounded-2xl p-3.5 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-white flex items-center justify-center text-gray-600 shadow-sm">
+              <i data-lucide="headphones" class="w-4 h-4"></i>
+            </div>
+            <div class="text-left">
+              <p class="font-semibold text-gray-800 text-sm">Support</p>
+              <p id="telegramSupport" class="text-xs text-gray-500">Telegram: @Customerservice20008</p>
+            </div>
+          </div>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-gray-400"></i>
+        </button>
+
+        <!-- WhatsApp Support 1 -->
+        <button onclick="openWhatsApp1()" class="w-full bg-gray-50 hover:bg-gray-100 active:scale-[0.98] transition-all rounded-2xl p-3.5 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-green-50 flex items-center justify-center text-green-600 shadow-sm">
+              <i data-lucide="message-circle" class="w-4 h-4"></i>
+            </div>
+            <div class="text-left">
+              <p class="font-semibold text-gray-800 text-sm">WhatsApp Support 1</p>
+              <p id="whatsapp1" class="text-xs text-gray-500">08146919543</p>
+            </div>
+          <i data-lucide="external-link" class="w-4 h-4 text-gray-400"></i>
+        </button>
+
+        <!-- WhatsApp Support 2 - NEW -->
+        <button onclick="openWhatsApp2()" class="w-full bg-gray-50 hover:bg-gray-100 active:scale-[0.98] transition-all rounded-2xl p-3.5 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-green-50 flex items-center justify-center text-green-600 shadow-sm">
+              <i data-lucide="message-circle" class="w-4 h-4"></i>
+            </div>
+            <div class="text-left">
+              <p class="font-semibold text-gray-800 text-sm">WhatsApp Support 2</p>
+              <p id="whatsapp2" class="text-xs text-gray-500">08101754541</p>
+            </div>
+          <i data-lucide="external-link" class="w-4 h-4 text-gray-400"></i>
+        </button>
+      </div>
+
+      <button onclick="logOut()" class="w-full mt-6 py-3.5 bg-red-50 text-red-600 font-bold rounded-2xl hover:bg-red-100 active:scale-[0.98] transition-all text-sm">
+        Log Out
+      </button>
+    </main>
+
+    <!-- SETTINGS MODAL - SMOOTH SLIDE UP -->
+    <div id="settingsModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 transition-opacity">
+      <div id="settingsSheet" class="absolute bottom-0 w-full bg-white rounded-t-3xl p-5 pb-8 transform translate-y-full transition-transform duration-300">
+        <div class="w-12 h-1 bg-gray-300 rounded-full mx-auto mb-5"></div>
+        <h2 class="text-lg font-bold text-gray-900 mb-4">Settings</h2>
+
+        <div class="space-y-2">
+          <button onclick="changeLanguage()" class="w-full bg-gray-50 hover:bg-gray-100 active:scale-[0.98] transition-all rounded-xl p-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <i data-lucide="globe" class="w-5 h-5 text-gray-600"></i>
+              <span class="font-semibold text-gray-800 text-sm">Language</span>
+            </div>
+            <span id="currentLang" class="text-xs text-gray-500">English</span>
+          </button>
+
+          <button onclick="toggleNotifications()" class="w-full bg-gray-50 hover:bg-gray-100 active:scale-[0.98] transition-all rounded-xl p-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <i data-lucide="bell" class="w-5 h-5 text-gray-600"></i>
+              <span class="font-semibold text-gray-800 text-sm">Notifications</span>
+            </div>
+            <div id="notifToggle" class="w-11 h-6 bg-blue-600 rounded-full relative">
+              <div class="w-5 h-5 bg-white rounded-full absolute top-0.5 right-0.5 transition-all"></div>
+            </div>
+          </button>
+
+          <button onclick="clearCache()" class="w-full bg-gray-50 hover:bg-gray-100 active:scale-[0.98] transition-all rounded-xl p-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <i data-lucide="trash-2" class="w-5 h-5 text-gray-600"></i>
+              <span class="font-semibold text-gray-800 text-sm">Clear Cache</span>
+            </div>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-gray-400"></i>
+          </button>
+
+          <button onclick="aboutApp()" class="w-full bg-gray-50 hover:bg-gray-100 active:scale-[0.98] transition-all rounded-xl p-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <i data-lucide="info" class="w-5 h-5 text-gray-600"></i>
+              <span class="font-semibold text-gray-800 text-sm">About</span>
+            </div>
+            <span id="appVersion" class="text-xs text-gray-500">v1.0</span>
+          </button>
+        </div>
+
+        <button onclick="toggleSettings()" class="w-full mt-4 py-3 bg-gray-100 text-gray-600 font-bold rounded-xl hover:bg-gray-200 active:scale-[0.98] transition-all text-sm">
+          Close
+        </button>
+      </div>
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav class="absolute bottom-0 w-full bg-white border-t border-gray-100 px-4 py-2.5 pb-5">
+      <div class="flex justify-between items-center">
+        <button onclick="goToPage('home.html')" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-gray-900 transition-colors">
+          <i data-lucide="home" class="w-5 h-5"></i>
+          <span class="text-[9px] font-medium">Home</span>
+        </button>
+        <button onclick="goToPage('marketplace.html')" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-gray-900 transition-colors">
+          <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+          <span class="text-[9px] font-medium">Market</span>
+        </button>
+        <button onclick="goToPage('earn.html')" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-gray-900 transition-colors">
+          <i data-lucide="trending-up" class="w-5 h-5"></i>
+          <span class="text-[9px] font-medium">Earn</span>
+        </button>
+        <button onclick="goToPage('wallet.html')" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-gray-900 transition-colors">
+          <i data-lucide="wallet" class="w-5 h-5"></i>
+          <span class="text-[9px] font-medium">Wallet</span>
+        </button>
+        <button onclick="goToPage('profile.html')" class="flex flex-col items-center gap-0.5 text-blue-600">
+          <i data-lucide="user" class="w-5 h-5"></i>
+          <span class="text-[9px] font-bold">Profile</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
+    tg.BackButton.show();
+    tg.BackButton.onClick(() => window.location.href = 'home.html');
+    lucide.createIcons();
+
+    // === USER DATA SYNC ===
+    const params = new URLSearchParams(window.location.search);
+    const userData = tg.initDataUnsafe?.user || {};
+    const savedUser = JSON.parse(localStorage.getItem('cashplug_user') || '{}');
+
+    const userId = params.get('id') || userData.id || savedUser.id || 'guest';
+    const userName = params.get('name') || userData.first_name || userData.username || savedUser.name || 'Guest';
+    const userHandle = userData.username || 'cashplug_user';
+
+    document.getElementById('userId').innerText = userId;
+    document.getElementById('userName').innerText = userName;
+    document.getElementById('userHandle').innerText = '@' + userHandle;
+    document.getElementById('userAvatar').innerText = userName.substring(0,2).toUpperCase();
+
+    localStorage.setItem('cashplug_user', JSON.stringify({id: userId, name: userName}));
+
+    tg.sendData(JSON.stringify({action: 'get_profile_data', user_id: userId}));
+
+    function goToPage(page) {
+      window.location.href = page + `?id=${userId}&name=${userName}`;
+    }
+
+    // SMOOTH SETTINGS MODAL
+    function toggleSettings() {
+      const modal = document.getElementById('settingsModal');
+      const sheet = document.getElementById('settingsSheet');
+
+      if(modal.classList.contains('hidden')) {
+        modal.classList.remove('hidden');
+        setTimeout(() => {
+          sheet.classList.remove('translate-y-full');
+        }, 10);
+      } else {
+        sheet.classList.add('translate-y-full');
+        setTimeout(() => {
+          modal.classList.add('hidden');
+        }, 300);
+      }
+    }
+
+    // Close modal when clicking backdrop
+    document.getElementById('settingsModal').addEventListener('click', (e) => {
+      if(e.target.id === 'settingsModal') toggleSettings();
+    });
+
+    function openSecurity() {
+      tg.sendData(JSON.stringify({action: 'open_security', user_id: userId}));
+      tg.showAlert('Security: Change PIN, Enable 2FA');
+    }
+
+    function openSupport() {
+      tg.openTelegramLink('https://t.me/Customerservice20008');
+    }
+
+    function openWhatsApp1() {
+      tg.openLink('https://wa.me/2348146919543');
+    }
+
+    function openWhatsApp2() {
+      tg.openLink('https://wa.me/2348101754541');
+    }
+
+    function logOut() {
+      tg.showConfirm('Are you sure you want to log out?', (confirmed) => {
+        if(confirmed) {
+          localStorage.removeItem('cashplug_user');
+          tg.sendData(JSON.stringify({action: 'logout', user_id: userId}));
+          tg.close();
+        }
+      });
+    }
+
+    function changeLanguage() {
+      tg.showAlert('Language settings coming soon');
+    }
+
+    function toggleNotifications() {
+      const toggle = document.getElementById('notifToggle');
+      const dot = toggle.querySelector('div');
+      if(toggle.classList.contains('bg-blue-600')) {
+        toggle.classList.remove('bg-blue-600');
+        toggle.classList.add('bg-gray-300');
+        dot.classList.remove('right-0.5');
+        dot.classList.add('left-0.5');
+        tg.showAlert('Notifications disabled');
+      } else {
+        toggle.classList.remove('bg-gray-300');
+        toggle.classList.add('bg-blue-600');
+        dot.classList.remove('left-0.5');
+        dot.classList.add('right-0.5');
+        tg.showAlert('Notifications enabled');
+      }
+    }
+
+    function clearCache() {
+      tg.showConfirm('Clear app cache?', (confirmed) => {
+        if(confirmed) {
+          localStorage.clear();
+          tg.showAlert('Cache cleared');
+        }
+      });
+    }
+
+    function aboutApp() {
+      tg.showAlert('CashPlug Pro v1.0\nYour #1 Mini App for earning & marketplace');
+    }
+
+    window.addEventListener('message', (event) => {
+      if(event.data.name) {
+        document.getElementById('userName').innerText = event.data.name;
+        document.getElementById('userAvatar').innerText = event.data.name.substring(0,2).toUpperCase();
+      }
+      if(event.data.username) {
+        document.getElementById('userHandle').innerText = '@' + event.data.username;
+      }
+      if(event.data.balance!== undefined) {
+        document.getElementById('userBalance').innerText = '₦' + event.data.balance.toLocaleString();
+      }
+      if(event.data.badge) {
+        document.getElementById('userBadge').innerText = event.data.badge;
+      }
+      // Update support numbers from bot if needed
+      if(event.data.telegram_support) {
+        document.getElementById('telegramSupport').innerText = 'Telegram: ' + event.data.telegram_support;
+      }
+      if(event.data.whatsapp1) {
+        document.getElementById('whatsapp1').innerText = event.data.whatsapp1;
+      }
+      if(event.data.whatsapp2) {
+        document.getElementById('whatsapp2').innerText = event.data.whatsapp2;
+      }
+      if(event.data.app_version) {
+        document.getElementById('appVersion').innerText = event.data.app_version;
+      }
+      if(event.data.language) {
+        document.getElementById('currentLang').innerText = event.data.language;
+      }
+    });
+  </script>
+  <script src="script.js"></script>
+</body>
+</html>
